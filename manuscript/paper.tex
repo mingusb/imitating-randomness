@@ -14,6 +14,13 @@
 \setmainfont{Latin Modern Roman}
 \setsansfont{IBM Plex Sans}
 \setmonofont{JetBrains Mono NL}[Ligatures=NoCommon,Scale=1,RawFeature={fallback=leanextras}]
+% Supply Unicode mappings for the Type 1 math fonts as well as the OpenType text.
+\begingroup
+\protected\def\pdfglyphtounicode{\pdfextension glyphtounicode }
+\input{glyphtounicode.tex}
+\input{glyphtounicode-cmr.tex}
+\endgroup
+\pdfvariable gentounicode 1
 \pdfvariable suppressoptionalinfo 767
 \pagestyle{empty}
 \setlength{\parskip}{5pt}
