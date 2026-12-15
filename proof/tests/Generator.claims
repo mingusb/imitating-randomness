@@ -1,0 +1,11 @@
+import PaperTest
+theorem Extension.binary_stretch : Challenge.BinaryStretch
+
+theorem Standard.paper_stretch : Standard.PaperStretch
+
+theorem Standard.equivalence : Challenge.BinaryStretch ↔ Standard.PaperStretch
+
+theorem Standard.at_length {k n B p b : ℕ} (large : 1 ≤ k)
+    (space : 2^(4*(k+4)) ≤ B) (length : n = 2^(81*(k+4))*B)
+    (fit : b ≤ n) (P : Standard.Family n p b) (small : Standard.within P B (k*n)) :
+    2^(4*B) * (Standard.tally P).natAbs ≤ 2^(p+b+b+1+9*n)

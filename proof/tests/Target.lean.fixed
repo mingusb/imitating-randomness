@@ -1,0 +1,81 @@
+import Init
+
+/-! The test for a systematic binary generator. It uses only the Lean
+    prelude. All bit positions are numbered from the low end. -/
+namespace Challenge
+
+abbrev Blocks (n : Nat) := (BitVec n × BitVec n) × (BitVec n × BitVec n)
+abbrev Address (n : Nat) := (Bool × Bool) × Fin n
+
+def lookup {n} (x : Blocks n) (a : Address n) : Bool :=
+  let pair := if a.1.1 then x.2 else x.1
+  let word := if a.1.2 then pair.2 else pair.1
+  word.getLsbD a.2.val
+
+/-- Arbitrary layered binary branching programs, width at most 2^s.
+    Addresses and transitions can depend on both layer and state. -/
+structure Program (n s : Nat) where
+  start : BitVec s
+  query : Nat → BitVec s → Address n
+  next : Nat → BitVec s → Bool → BitVec s
+  accept : BitVec s → Bool
+
+def run {n s} (P : Program n s) (x : Blocks n) : Nat → BitVec s
+  | 0 => P.start
+  | j+1 =>
+    let q := run P x j
+    P.next j q (lookup x (P.query j q))
+
+def parity (a : Nat → Bool) : Nat → Bool
+  | 0 => false
+  | i+1 => parity a i ^^ a i
+
+def product (a b : Nat → Bool) (j : Nat) : Bool :=
+  parity (fun i => a i && b (j-i)) (j+1)
+
+/-- The ith new bit is the inner product of z with T^i times the
+    ordinary binary polynomial product of the four data words. -/
+def extend {n} (b : Nat) (x : Blocks n) (z : BitVec (5*n)) : BitVec b :=
+  let h := product (product (product x.1.1.getLsbD x.1.2.getLsbD)
+    x.2.1.getLsbD) x.2.2.getLsbD
+  let atBit := fun i : Fin b =>
+    let coeff := product h (fun k => decide (k = i.val))
+    parity (fun j => coeff j && z.getLsbD j) (5*n)
+  (BitVec.ofBoolListLE (List.ofFn atBit)).setWidth b
+
+def allBits (m : Nat) := (List.finRange (2^m)).map (@BitVec.ofFin m)
+
+def cross {α β : Type} (a : List α) (b : List β) :=
+  a.flatMap (fun x => b.map (fun y => (x,y)))
+
+def inputs (n : Nat) :=
+  let p := cross (allBits n) (allBits n)
+  cross (cross p p) (allBits (5*n))
+
+/-- The distinguishing advantage is the absolute value of this
+    integer divided by 2^(9*n + pad + b). The program may depend
+    arbitrarily on the unused seed bits, on z and on the candidate
+    suffix. Only probes to the four data words are charged. -/
+def difference {n pad b s : Nat} (time : Nat)
+    (P : BitVec pad → BitVec (5*n) → BitVec b → Program n s) : Int :=
+  let test := fun r (w : Blocks n × BitVec (5*n)) v =>
+    let p := P r w.2 v
+    if p.accept (run p w.1 time) then (1 : Int) else 0
+  ((allBits pad).map fun r =>
+    2^b * ((inputs n).map fun w => test r w (extend b w.1 w.2)).sum -
+    ((inputs n).map fun w => ((allBits b).map (test r w)).sum).sum).sum
+
+/-- For every linear probe budget there is a positive stretch
+    fraction 1/C. At every sufficiently large seed length m, we
+    append floor(m/C) bits. A width of 2^(floor(m/C)+1) is allowed. -/
+def BinaryStretch : Prop :=
+  ∀ K : Nat, 0 < K → ∃ C m₀ : Nat, 2 ≤ C ∧ C ≤ m₀ ∧
+    ∀ m : Nat, m₀ ≤ m →
+      let n := 2 ^ (m / 9).log2
+      let pad := m - 9*n
+      let b := m / C
+      9*n ≤ m ∧ 0 < b ∧ b ≤ n ∧
+      ∀ P : BitVec pad → BitVec (5*n) → BitVec b → Program n (b+1),
+        2^(2*(b+1)) * (difference (K*m) P).natAbs ≤ 2^(m+b)
+
+end Challenge

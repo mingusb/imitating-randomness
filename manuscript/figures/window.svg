@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="194" viewBox="0 0 800 194">
+<title>Generating four bits from one mask</title>
+<desc>Four rows of dots select bits of a mask shifted by zero, one, two and three positions. The row parities are 1, 1, 1 and 0.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="end" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3.5 L0,7 Z" fill="black"/></marker></defs>
+<g font-family="Liberation Serif" fill="black">
+<text x="39" y="22" text-anchor="middle" font-size="20" >index</text>
+<text x="39" y="56" text-anchor="middle" font-size="23" font-style="italic">z</text>
+<path d="M61,32 L670,32" fill="none" stroke="black" stroke-width="1" stroke-dasharray="none"/>
+<path d="M61,65 L670,65" fill="none" stroke="black" stroke-width="1" stroke-dasharray="none"/>
+<text x="742" y="23" text-anchor="middle" font-size="21" >output</text>
+<path d="M696,32 L788,32" fill="none" stroke="black" stroke-width="1" stroke-dasharray="none"/>
+<text x="91" y="22" text-anchor="middle" font-size="19" >0</text>
+<text x="91" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="128" y="22" text-anchor="middle" font-size="19" >1</text>
+<text x="128" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="165" y="22" text-anchor="middle" font-size="19" >2</text>
+<text x="165" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="202" y="22" text-anchor="middle" font-size="19" >3</text>
+<text x="202" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="239" y="22" text-anchor="middle" font-size="19" >4</text>
+<text x="239" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="276" y="22" text-anchor="middle" font-size="19" >5</text>
+<text x="276" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="313" y="22" text-anchor="middle" font-size="19" >6</text>
+<text x="313" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="350" y="22" text-anchor="middle" font-size="19" >7</text>
+<text x="350" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="387" y="22" text-anchor="middle" font-size="19" >8</text>
+<text x="387" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="424" y="22" text-anchor="middle" font-size="19" >9</text>
+<text x="424" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="461" y="22" text-anchor="middle" font-size="19" >10</text>
+<text x="461" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="498" y="22" text-anchor="middle" font-size="19" >11</text>
+<text x="498" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="535" y="22" text-anchor="middle" font-size="19" >12</text>
+<text x="535" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="572" y="22" text-anchor="middle" font-size="19" >13</text>
+<text x="572" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="609" y="22" text-anchor="middle" font-size="19" >14</text>
+<text x="609" y="56" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+<text x="646" y="22" text-anchor="middle" font-size="19" >15</text>
+<text x="646" y="56" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="38" y="90" text-anchor="middle" font-size="22" font-style="italic">F₀</text>
+<rect x="72.5" y="72" width="481" height="24" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M559.5,84 L705,84" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<circle cx="91" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="128" cy="84" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="165" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="202" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="239" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="276" cy="84" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="313" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="350" cy="84" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="387" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="424" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="461" cy="84" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="498" cy="84" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="535" cy="84" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="745" y="91" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="38" y="121" text-anchor="middle" font-size="22" font-style="italic">F₁</text>
+<rect x="109.5" y="103" width="481" height="24" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M596.5,115 L705,115" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<circle cx="128" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="165" cy="115" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="202" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="239" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="276" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="313" cy="115" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="350" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="387" cy="115" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="424" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="461" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="498" cy="115" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="535" cy="115" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="572" cy="115" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="745" y="122" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="38" y="152" text-anchor="middle" font-size="22" font-style="italic">F₂</text>
+<rect x="146.5" y="134" width="481" height="24" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M633.5,146 L705,146" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<circle cx="165" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="202" cy="146" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="239" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="276" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="313" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="350" cy="146" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="387" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="424" cy="146" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="461" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="498" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="535" cy="146" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="572" cy="146" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="609" cy="146" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="745" y="153" text-anchor="middle" font-size="23" font-weight="bold">1</text>
+<text x="38" y="183" text-anchor="middle" font-size="22" font-style="italic">F₃</text>
+<rect x="183.5" y="165" width="481" height="24" fill="white" stroke="black" stroke-width="1.2"/>
+<path d="M670.5,177 L705,177" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<circle cx="202" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="239" cy="177" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="276" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="313" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="350" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="387" cy="177" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="424" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="461" cy="177" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="498" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="535" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="572" cy="177" r="7.2" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="609" cy="177" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="646" cy="177" r="7.2" fill="white" stroke="black" stroke-width="1.5"/>
+<text x="745" y="184" text-anchor="middle" font-size="23" font-weight="bold">0</text>
+</g></svg>

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the white paper when referring to this result."
+title: "Imitating randomness with pseudorandomness"
+type: software
+authors:
+  - family-names: Mingus
+    given-names: Brian
+repository-code: "https://github.com/mingusb/imitating-randomness"
+date-released: 2026-12-15
+preferred-citation:
+  type: report
+  title: "Imitating randomness with pseudorandomness"
+  authors:
+    - family-names: Mingus
+      given-names: Brian
+  year: 2026
+  month: 12
+  date-published: 2026-12-15
+  url: "https://github.com/mingusb/imitating-randomness/blob/main/Imitating-Randomness.pdf"

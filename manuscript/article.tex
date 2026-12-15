@@ -1,0 +1,323 @@
+% 1. The question and a worked example.
+\hypertarget{intro}{}\pdfbookmark[0]{Imitating randomness with pseudorandomness}{nav.intro}%
+\headrow{WHITE PAPER\qquad COMPUTATIONAL COMPLEXITY}{\hyperlink{guide}{Lean proof}\qquad December 2026}
+\vspace{3pt}
+{\sffamily\bfseries\fontsize{27}{28.8}\selectfont
+Imitating randomness\\with pseudorandomness\par}
+\vspace{1pt}
+{\sffamily\fontsize{11.1}{14}\selectfont\textbf{Brian Mingus}\enspace
+\textcolor{ash}{Independent researcher}\par}
+\vspace{7pt}
+{\fontsize{13.2}{16.5}\selectfont\itshape
+I give you a random string and a rule for extending it. Then I show you
+the extra bits. Did I use the rule, or did I toss a fresh coin for each bit?\par}
+
+With enough time and memory, you can apply the rule yourself. The
+answers will always match if I used the rule. If I tossed \(b\) fair coins,
+the probability that all \(b\) bits match is just \(2^{-b}\).
+
+In 2012, Bogdanov, Papakonstantinou and Wan~\refn{1} asked whether a
+shorter random string could stand in for a longer one when a program
+chooses which bit to read next. Their result for adaptive programs required
+a large alphabet. Could a fixed fraction of randomness be saved using just
+zero and one?
+
+\term{Two symbols suffice}
+I give a binary generator that appends a number of bits proportional to
+the seed length. For any fixed linear read budget, I can let the observer's memory
+grow linearly with the seed length and still keep its advantage exponentially small.
+
+Even if the observer reads every bit and revisits some many times, I can
+split the run into two groups of steps that each miss many positions.
+A short record lets me reconstruct the split.
+
+\subhead{How to make the extra bits}
+For a seed of \(m\) bits, let \(n\) be the largest power of two at most \(m/9\).
+Take four consecutive \(n\)-bit words \(u_1,u_2,v_1,v_2\), then a \(5n\)-bit mask
+\(z\). Leave the seed intact. Read the four words
+as polynomials with binary coefficients, lowest coefficient first. Multiply
+over \(\F\), where \(1+1=0\), and shift the result along the mask. Each
+new bit is the parity of the selected mask bits,
+\[
+ H(T)=u_1(T)u_2(T)v_1(T)v_2(T)=\sum_j H_jT^j,\qquad
+ F_i=\bigoplus_{j:H_j=1}z_{i+j}\quad(0\le i<b\le n).
+\]
+\fig{.907}{window}{1}{A four-bit example. Each filled dot selects one mask bit.
+An odd number of selected ones gives 1. Shifting the same pattern one place per row gives
+\(1,1,1,0\). The diagram shows the first 16 mask bits.}
+Here the four words are \(1101,1110,1010,1001\) in that order. The first
+row selects positions \(0,2,3,4,6,8,9,10\). Seven of those bits are 1.
+The last four mask bits play no role in this example.
+
+\term{How large is large?}
+For a budget of \(m\) reads, the bound applies from \(m=18\cdot2^{1870}\)
+seed bits onward. That threshold is sufficient. The example illustrates the
+rule at a small size, where this proof gives no security guarantee.
+
+
+% 2. Exact resource bound and reduction to a correlation estimate.
+\leaf{theorem}{THE BINARY STRETCH THEOREM}{The bound and the adaptive reader}{What can the observer learn?}
+
+A \emph{branching program} reads one bit at each step. The step number and
+current state determine the address. The bit at that address determines
+which of two transitions to take. Width \(2^s\) means that \(s\) bits record
+the current state. The program can choose a new address at every step,
+including one it has read before.
+
+\subhead{Theorem}
+Fix a positive integer \(K\). There are integers \(m_0\ge C\ge2\)
+with the following property. For any seed length \(m\ge m_0\), let
+\(b=\lfloor m/C\rfloor\).
+Let \(X\) be a uniform \(m\)-bit seed, \(F(X)\) the \(b\) bits on page~1, and
+\(U\) an independent uniform \(b\)-bit string. Give a program \(A\) at most
+\(Km\) reads and \(b+1\) bits of state. Let 1 mean that
+\(A\) reports that the extra bits came from the rule. Then
+\begin{equation}
+ \left|\Pr[A(X,F(X))=1]-\Pr[A(X,U)=1]\right|\ \le\ 2^{-2(b+1)} .
+ \tag{1}
+\end{equation}
+The left side is the \emph{distinguishing advantage}. Only reads of the four data words count. The program may be
+chosen separately for every mask, unused seed suffix and proposed string
+of extra bits. Thus the observer may inspect all three for free. Fixing
+and then averaging independent random coins gives the same bound for
+a randomized observer.
+
+I first bound the correlation between the program's answer and the parity
+of any nonempty selection of extra bits. I then use those bounds to handle
+a test of the entire string.
+
+\subhead{Why adaptivity is the difficulty}
+Write \(W=(u_1,u_2,v_1,v_2,z)\). For any nonzero \(b\)-bit string \(\lambda\),
+interpret \(\lambda\) as a polynomial too. The bits set to 1 in \(\lambda\)
+select outputs to add modulo two. The sign of this parity is
+\[
+ f_\lambda(W)=(-1)^{\lambda\cdot F(X)}
+             =(-1)^{\langle z,H\lambda\rangle}.
+\]
+The inner product pairs each mask bit with the corresponding coefficient
+of \(H\lambda\) and sums modulo two. When the four words are nonzero,
+\(H\lambda\ne0\), so averaging over the mask cancels the sign. But the program sees the mask \emph{before} choosing any address.
+Its acceptance bit \(P(W)\) can depend on the very bit of the mask
+that would cancel the sign.
+
+\term{The estimate to prove}
+For an integer \(k\ge1\), choose
+\[
+ d=k+4,\qquad D=2^d,\qquad n=D^{81}B,\qquad B\ge D^4 ,
+\]
+where \(B\) is an integer. For at most \(kn\) data reads and \(B\) bits of state,
+I will show that for every \(1\le b\le n\) and \(\lambda\ne0\),
+\begin{equation}
+ \left|\E_W P(W)f_\lambda(W)\right|\le 2^{1-4B}.
+ \tag{2}
+\end{equation}
+Here \(W\) is uniform. The unused seed bits and the candidate string
+are fixed. The program is still allowed to depend on \(z\). To control that dependence,
+I describe one run by two checks, each blind to many input bits.
+
+\term{How to split a run}
+Pad the run to \(kn\) steps. Split it into \(r=D^4\) intervals of length
+\(t=kn/r\). A position \(j\) is visited if the program reads bit \(j\)
+of \emph{any} of the four words. Colour each interval independently black
+or white. A position visited in \(a\) intervals escapes black with probability
+\(2^{-a}\). Since the average \(a\) is at most \(k\), convexity gives at least
+\(n2^{-k}=16L\) missed positions in expectation for each colour, where
+\(L=n/D\).
+
+
+% 3. The sampled record.
+\leaf{record}{THE PROOF}{One record per retained run}{One short record per run}
+
+We need a colouring in which each colour misses many positions. We
+also need to recover that colouring without replaying the entire run.
+
+\term{Existence}
+Changing one interval's colour changes either count by at most \(t\).
+The Efron--Stein inequality bounds each variance by \(rt^2\le L^2\).
+Some colouring has sum of squared deviations at most \(2L^2\).
+For this colouring each colour misses at least \(8L\) positions.
+
+\term{A short description}
+Sample \(\ell=D^2B\) positions uniformly with replacement and put
+\(\eta=DB\). For each interval, mark the sample slots it visits. Using
+only these marks, choose a colouring in which each colour misses at least
+\(4\eta\) slots. Break ties in a fixed order. If none qualifies, use a fixed
+fallback. Discard the run if either colour misses fewer than \(L\)
+actual positions.
+
+For a fixed run, colouring and colour, let \(q\) be the missed fraction of
+positions. The missed sample count \(Z\) is binomial. Bernstein's inequality gives
+\[
+ \Pr\{|Z-\ell q|>3\eta\}
+ \le 2\exp\!\left(\frac{-9\eta^2}{2\ell q(1-q)+2\eta}\right)
+ \le 2^{-6B},
+\]
+since \(4\eta\le\ell\) and \(\eta^2=B\ell\). With all estimates accurate, \(8L\)
+actual misses give at least \(8\eta-3\eta\) missed slots, so some colouring
+qualifies. Conversely \(4\eta\) missed slots imply \(\ell q\ge\eta\), hence at
+least \(L\) actual misses. A union bound over \(2^{r+1}\) choices costs
+at most \(2^{-4B}\), since \(r\le B\). Averaging over runs fixes a single
+sample with at most that fraction discarded.
+
+\fig{.90}{record}{2}{Each circle is a state at an interval boundary. A dot records a visit.
+Here only white intervals visit the first sample position and only black intervals visit
+the second. The marks determine which intervals each check must replay.}
+
+\term{Replay}
+Record all boundary states and the sample marks. This takes
+\[
+ B(r+1)+r\ell\le h,\qquad h=D^7 B.
+\]
+Given a proposed record, the black check \(R\) replays just the black
+intervals from their recorded starting states. It verifies their final
+states, marks and at least \(L\) misses. The white check \(S\) does
+the same for white. Both verify the initial state and acceptance.
+If both pass, induction over intervals forces the actual states and marks.
+Each retained accepting run therefore passes exactly one record.
+All other runs pass none.
+
+\term{What a check cannot see}
+For each successful check choose \(L\) missed positions by a fixed rule.
+Flip bits in the first two words at positions missed by black. The black
+check and its chosen set stay unchanged, since a first differing read
+would have to visit a missed position. The white check enjoys the same
+invariance for the last two words. The two missed sets need never overlap.
+
+
+% 4. Remove the dependence on the adaptive reader.
+\leaf{cancellation}{THE PROOF}{Sixteen signs and the final bound}{The cancellation of sixteen signs}
+
+The two checks can interfere. A flip invisible to black can change what
+white reads, and conversely. I remove both checks before averaging over
+the mask.
+
+Fix a record. Its contribution to (2) is \(\mu=\E_W RS f_\lambda\).
+Draw four independent uniform \(h\)-subsets \(a,b',c,e\) of the \(n\) positions.
+Write \(W_{ab'}^{ce}\) for the result of flipping them in the four words,
+respectively, and omit indices for unchanged words. Put
+\[
+ J=\binom nh,\qquad \pi=\binom Lh/J,\qquad
+ R_{ab'}=R\,\ind[a,b'\subseteq\mathcal U],\qquad
+ S_{ce}=S\,\ind[c,e\subseteq\mathcal V],
+\]
+where \(\mathcal U,\mathcal V\) are the two chosen sets. A failed check has weight
+zero. At fixed \(W\), the mean product of these weights is \(\pi^4 RS\).
+Each weight survives its own flips, even on failure, since a second flip
+undoes the first. Substitute \(W_{ab'}^{ce}\) for the uniform \(W\), then undo
+each check's own flips.
+This gives
+\[
+ \pi^4\mu=\E_{W,a,b',c,e}\,
+ R_{ab'}(W^{ce})\,S_{ce}(W_{ab'})\, f_\lambda(W_{ab'}^{ce}).
+\]
+For fixed \(W\), the first weight factors into two indicators, one independent
+of \(a\), the other of \(b'\). The second weight similarly splits for \(c,e\).
+Apply Cauchy--Schwarz once per variable~\refn{2}. At each step, average first
+over that variable, bound its independent factor by one, then expand the
+square with two independent copies. Jensen's inequality averages over \(W\).
+Writing \(b_0,b_1\) for the copies of \(b'\), we obtain
+\[
+ \pi^{64}|\mu|^{16}\le
+ \E\!\!\prod_{i,j,p,q\in\{0,1\}}\!\! f_\lambda(W_{a_i b_j}^{c_p e_q}) .
+\]
+\fig{.84}{corners}{3}{The four small squares correspond to the four choices of \(a_i,b_j\).
+Each contains the four choices of \(c_p,e_q\). Multiplying the sixteen signs cancels all
+four original words and keeps the same mask \(z\).}
+
+Each variable enters the polynomial product linearly. Identify each set
+with its indicator polynomial. The product of signs is therefore
+\[
+ (-1)^{\langle z,\,(a_0+a_1)(b_0+b_1)(c_0+c_1)(e_0+e_1)\lambda\rangle}.
+\]
+The polynomial has degree below \(5n\). Distinct sets have a nonzero polynomial
+difference. Since \(\F[T]\) has no zero divisors and \(\lambda\ne0\), averaging
+over \(z\) gives zero unless some pair of sets coincides. The union bound gives
+\(\pi^{64}|\mu|^{16}\le4/J\), since each pair coincides with probability \(1/J\).
+
+\term{Adding the records}
+Since \(8h\le L\), each factor of \(\pi\) is at least \(7/(8D)\).
+Thus \(\pi^4\ge2^{-(4d+1)h}\) and \(J\ge(n/h)^h=2^{74dh}\). As \(d\ge5\)
+and \(h\ge4B\), these imply
+\[
+ |\mu|\le\pi^{-4}(4/J)^{1/16}\le2^{-2h},\qquad
+ 2^h\!\cdot 2^{-2h}+2^{-4B}\le 2^{1-4B}.
+\]
+The last sum covers every record and the discarded runs, proving (2).
+
+
+% 5. The formal bound, the output-length corollary and source index.
+\leaf{guide}{THE CONCLUSION}{The output length and proof index}{How many random bits can we save?}
+
+Fix the unused seed bits. For each candidate \(s\in\bits^b\), write \(P_s(W)\)
+for the corresponding acceptance bit. The signed difference in (1), conditional
+on the unused bits, is
+\[
+ 2^{-b}\sum_s\E_W P_s(W)\big(2^b\ind[F(X)=s]-1\big)
+ =2^{-b}\sum_s\sum_{\lambda\ne0}(-1)^{\lambda\cdot s}
+       \E_W P_s(W)f_\lambda(W).
+\]
+The equality is the parity expansion of the indicator. For \(b\le B\),
+(2) bounds the absolute difference by
+\((2^b-1)2^{1-4B}\le2^{-2B}\). Average over the unused bits.
+
+\term{Every sufficiently large seed length}
+Take \(k=18K\), \(D=2^{k+4}\), \(C=18D^{81}\) and \(m_0=18D^{85}\).
+For \(m\ge m_0\) the chosen power of two satisfies \(9n\le m<18n\).
+Then \(B=n/D^{81}\) is an integer at least \(D^4\), \(Km\le kn\) and
+\(b=\lfloor m/C\rfloor<B\). Hence \(b+1\le B\), proving (1).\done
+
+\term{The 2012 question}
+For a requested output of \(M\) bits and a budget of \(aM\) reads, use
+\(K=2\lceil a\rceil\) for fixed \(a>0\). With the corresponding \(C\), take
+\[
+ 0<\rho\le\frac1{C+1},\qquad m=M-\lfloor\rho M\rfloor .
+\]
+For \(M\ge2m_0\), we have \(m\ge M/2\ge m_0\) and \(Km\ge aM\).
+Since \(m/C\ge\rho M\), we have \(m+b\ge M\) and \(b+1\ge\rho M\).
+Keep the first \(M\) bits. A program can ignore the rest, and truncation
+preserves uniformity. We save \(\lfloor\rho M\rfloor\) random bits at width
+at most \(2^{\rho M}\) and advantage at most \(2^{-2\rho M}\), using \(O(m^2)\)
+bit operations. To cover every length, take \(\rho=1/(2m_0)\). For
+\(M<2m_0\) the saving rounds to zero, so return the seed unchanged.
+
+\subhead{Reading the Lean proof}
+The appendix prints the complete \lengthinlines-line file \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/BinaryStretch.lean}{\texttt{BinaryStretch.lean}}.
+Select a declaration to open the code. The first two entries define the tests.
+The next four give the checked results. Lean proves (1). The short argument
+above derives the guarantee for a prescribed output length \(M\).
+
+Lean checks both the original bit-level definition and a second definition
+using PaperLib~\refn{3}. The translations preserve the acceptance bit on
+every input. The proof uses 43 PaperLib declarations directly, including
+the model of computation, the sampling bound and the parity expansion.
+The \href{https://github.com/mingusb/imitating-randomness/tree/main/proof/verification}{verification records} report the axioms used for each result.
+
+{\fontsize{9.25}{11.6}\selectfont\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+\sffamily\textbf{Declaration}&\sffamily\textbf{Line}&\sffamily\textbf{Page}&\sffamily\textbf{Role}\\
+\midrule
+\entryOriginal&Fixed-width test on bits\\
+\entryPaper&PaperLib branching programs\\
+\entryBlock&Finite bound at block length \(n\)\\
+\entryStretch&All sufficiently large seeds\\
+\entryEquiv&Equivalence of the two tests\\
+\entryResult&The result for the original test\\
+\bottomrule
+\end{tabular*}\par}
+\subhead{References}
+{\fontsize{9.45}{11.3}\selectfont\setlength{\parskip}{2.7pt}
+\refitem{1}{A. Bogdanov, P. A. Papakonstantinou and A. Wan.
+\href{https://doi.org/10.1007/978-3-642-32512-0_38}{Pseudorandomness for linear length branching programs and stack machines}.
+\emph{APPROX/RANDOM}, 447--458 (2012).
+\href{https://www.cs.columbia.edu/~atw12/papers/linearlength14.pdf\#page=4}{\textbf{Full version, \S1.2, p.~4.}}}
+\refitem{2}{L. Babai, N. Nisan and M. Szegedy.
+\href{https://doi.org/10.1016/0022-0000(92)90047-M}{Multiparty protocols, pseudorandom generators for logspace, and time-space trade-offs}.
+\emph{J. Comput. Syst. Sci.} \textbf{45}, 204--232 (1992).}
+\refitem{3}{The Formal Papers Authors. \href{https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819}{\emph{Formal Papers: A Shared Lean 4 Library and Formalized Paper Corpus}} (2026).
+PaperLib revision \texttt{6fbdced1be1c}, Lean 4.36.0.}
+}
+
+\vspace{5pt}
+{\color{ash}\hrule height .4pt}\vspace{4pt}
+{\meta\textbf{Source and verification}\hfill\href{https://github.com/mingusb/imitating-randomness}{github.com/mingusb/imitating-randomness}\par}

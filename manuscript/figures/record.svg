@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="184" viewBox="0 0 800 184">
+<title>Replaying two parts of a program</title>
+<desc>A run is split into eight intervals. Intervals 1, 4, 6 and 7 are black. All visits to sample 1 occur in white intervals and all visits to sample 2 occur in black intervals.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="end" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3.5 L0,7 Z" fill="black"/></marker></defs>
+<g font-family="Liberation Serif" fill="black">
+<text x="10" y="21" text-anchor="start" font-size="21" font-weight="bold">Interval</text>
+<text x="10" y="66" text-anchor="start" font-size="21" >End states</text>
+<text x="10" y="124" text-anchor="start" font-size="21" >Sample 1</text>
+<text x="10" y="162" text-anchor="start" font-size="21" >Sample 2</text>
+<path d="M5,93 L794,93" fill="none" stroke="black" stroke-width="1" stroke-dasharray="none"/>
+<path d="M5,180 L794,180" fill="none" stroke="black" stroke-width="1" stroke-dasharray="none"/>
+<text x="202.0" y="21" text-anchor="middle" font-size="20" >1</text>
+<rect x="163.0" y="36" width="78" height="44" fill="black" stroke="black" stroke-width="1.6"/>
+<path d="M179.0,58 L225.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M178.0,58 H224.0 M218.0,52 L224.0,58 L218.0,64" fill="none" stroke="white" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M195.0,117 L209.0,117" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<circle cx="202.0" cy="155" r="7.0" fill="black" stroke="black" stroke-width="1.5"/>
+<text x="280.0" y="21" text-anchor="middle" font-size="20" >2</text>
+<rect x="241.0" y="36" width="78" height="44" fill="white" stroke="black" stroke-width="1.6"/>
+<path d="M257.0,58 L303.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M296.0,52 L302.0,58 L296.0,64" fill="none" stroke="black" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="280.0" cy="117" r="7.0" fill="black" stroke="black" stroke-width="1.5"/>
+<path d="M273.0,155 L287.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="358.0" y="21" text-anchor="middle" font-size="20" >3</text>
+<rect x="319.0" y="36" width="78" height="44" fill="white" stroke="black" stroke-width="1.6"/>
+<path d="M335.0,58 L381.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M374.0,52 L380.0,58 L374.0,64" fill="none" stroke="black" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="358.0" cy="117" r="7.0" fill="black" stroke="black" stroke-width="1.5"/>
+<path d="M351.0,155 L365.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="436.0" y="21" text-anchor="middle" font-size="20" >4</text>
+<rect x="397.0" y="36" width="78" height="44" fill="black" stroke="black" stroke-width="1.6"/>
+<path d="M413.0,58 L459.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M412.0,58 H458.0 M452.0,52 L458.0,58 L452.0,64" fill="none" stroke="white" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M429.0,117 L443.0,117" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<path d="M429.0,155 L443.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="514.0" y="21" text-anchor="middle" font-size="20" >5</text>
+<rect x="475.0" y="36" width="78" height="44" fill="white" stroke="black" stroke-width="1.6"/>
+<path d="M491.0,58 L537.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M530.0,52 L536.0,58 L530.0,64" fill="none" stroke="black" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M507.0,117 L521.0,117" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<path d="M507.0,155 L521.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="592.0" y="21" text-anchor="middle" font-size="20" >6</text>
+<rect x="553.0" y="36" width="78" height="44" fill="black" stroke="black" stroke-width="1.6"/>
+<path d="M569.0,58 L615.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M568.0,58 H614.0 M608.0,52 L614.0,58 L608.0,64" fill="none" stroke="white" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M585.0,117 L599.0,117" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<circle cx="592.0" cy="155" r="7.0" fill="black" stroke="black" stroke-width="1.5"/>
+<text x="670.0" y="21" text-anchor="middle" font-size="20" >7</text>
+<rect x="631.0" y="36" width="78" height="44" fill="black" stroke="black" stroke-width="1.6"/>
+<path d="M647.0,58 L693.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M646.0,58 H692.0 M686.0,52 L692.0,58 L686.0,64" fill="none" stroke="white" stroke-width="1.8" stroke-dasharray="none"/>
+<path d="M663.0,117 L677.0,117" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<path d="M663.0,155 L677.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="748.0" y="21" text-anchor="middle" font-size="20" >8</text>
+<rect x="709.0" y="36" width="78" height="44" fill="white" stroke="black" stroke-width="1.6"/>
+<path d="M725.0,58 L771.0,58" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M764.0,52 L770.0,58 L764.0,64" fill="none" stroke="black" stroke-width="1.8" stroke-dasharray="none"/>
+<circle cx="748.0" cy="117" r="7.0" fill="black" stroke="black" stroke-width="1.5"/>
+<path d="M741.0,155 L755.0,155" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none"/>
+<circle cx="163" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="241" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="319" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="397" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="475" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="553" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="631" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="709" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<circle cx="787" cy="58" r="10" fill="white" stroke="black" stroke-width="1.5"/>
+<path d="M241,98 L241,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M319,98 L319,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M397,98 L397,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M475,98 L475,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M553,98 L553,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M631,98 L631,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+<path d="M709,98 L709,175" fill="none" stroke="black" stroke-width="0.8" stroke-dasharray="2 4"/>
+</g></svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="191" viewBox="0 0 800 191">
+<title>Sixteen signs from four pairs of flips</title>
+<desc>Each of four choices of the first two flips contains four choices of the remaining two. Multiplication cancels the four original words and keeps the mask.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="end" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3.5 L0,7 Z" fill="black"/></marker></defs>
+<g font-family="Liberation Serif" fill="black">
+<text x="92" y="19" text-anchor="middle" font-size="22" font-style="italic">a₀</text>
+<text x="312" y="19" text-anchor="middle" font-size="22" font-style="italic">a₁</text>
+<text x="19" y="61" text-anchor="middle" font-size="22" font-style="italic">b₀</text>
+<text x="19" y="157" text-anchor="middle" font-size="22" font-style="italic">b₁</text>
+<path d="M124,55 L280,55" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M92,76 L92,130" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="60" y="34" width="64" height="42" fill="white" stroke="black" stroke-width="2.1"/>
+<circle cx="60" cy="34" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="60" cy="76" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="124" cy="34" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="124" cy="76" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<path d="M124,151 L280,151" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="60" y="130" width="64" height="42" fill="white" stroke="black" stroke-width="2.1"/>
+<circle cx="60" cy="130" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="60" cy="172" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="124" cy="130" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="124" cy="172" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<path d="M312,76 L312,130" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="280" y="34" width="64" height="42" fill="white" stroke="black" stroke-width="2.1"/>
+<circle cx="280" cy="34" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="280" cy="76" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="344" cy="34" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="344" cy="76" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<rect x="280" y="130" width="64" height="42" fill="white" stroke="black" stroke-width="2.1"/>
+<circle cx="280" cy="130" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="280" cy="172" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="344" cy="130" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<circle cx="344" cy="172" r="5.5" fill="black" stroke="black" stroke-width="1.5"/>
+<text x="147" y="40" text-anchor="middle" font-size="20" font-style="italic">e₀</text>
+<text x="147" y="80" text-anchor="middle" font-size="20" font-style="italic">e₁</text>
+<text x="60" y="101" text-anchor="middle" font-size="20" font-style="italic">c₀</text>
+<text x="124" y="101" text-anchor="middle" font-size="20" font-style="italic">c₁</text>
+<path d="M375,99 L474,99" fill="none" stroke="black" stroke-width="1.7" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="424" y="84" text-anchor="middle" font-size="20" >multiply</text>
+<text x="424" y="122" text-anchor="middle" font-size="19" >16 signs</text>
+<text x="512" y="25" text-anchor="middle" font-size="22" font-style="italic">u₁</text>
+<path d="M542,18 L585,18" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="649" y="25" text-anchor="middle" font-size="22" font-style="italic">a₀ + a₁</text>
+<path d="M489,37 L703,37" fill="none" stroke="black" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="512" y="63" text-anchor="middle" font-size="22" font-style="italic">u₂</text>
+<path d="M542,56 L585,56" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="649" y="63" text-anchor="middle" font-size="22" font-style="italic">b₀ + b₁</text>
+<path d="M489,75 L703,75" fill="none" stroke="black" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="512" y="101" text-anchor="middle" font-size="22" font-style="italic">v₁</text>
+<path d="M542,94 L585,94" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="649" y="101" text-anchor="middle" font-size="22" font-style="italic">c₀ + c₁</text>
+<path d="M489,113 L703,113" fill="none" stroke="black" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="512" y="139" text-anchor="middle" font-size="22" font-style="italic">v₂</text>
+<path d="M542,132 L585,132" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="649" y="139" text-anchor="middle" font-size="22" font-style="italic">e₀ + e₁</text>
+<path d="M489,151 L703,151" fill="none" stroke="black" stroke-width="0.7" stroke-dasharray="none"/>
+<text x="512" y="177" text-anchor="middle" font-size="22" font-style="italic">z</text>
+<path d="M542,170 L585,170" fill="none" stroke="black" stroke-width="1.25" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="649" y="177" text-anchor="middle" font-size="22" font-style="italic">z</text>
+<path d="M713,6 H722 V183 H713" fill="none" stroke="black" stroke-width="1.9" stroke-dasharray="none"/>
+<path d="M722,95 L762,95" fill="none" stroke="black" stroke-width="1.5" stroke-dasharray="none" marker-end="url(#end)"/>
+<text x="783" y="102" text-anchor="middle" font-size="27" font-style="italic">f</text>
+</g></svg>

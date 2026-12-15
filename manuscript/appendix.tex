@@ -1,0 +1,33 @@
+% The highlights and line numbers are rendered from the checked .lean file.
+\clearpage
+\newgeometry{left=.61in,right=.61in,top=.46in,bottom=.45in}
+\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+\renewcommand{\theFancyVerbLine}{\normalfont\sffamily\fontsize{6.6}{8}\selectfont\color{black!60}\arabic{FancyVerbLine}}
+\newcommand{\listingfont}{\fontsize{9.2}{10.45}\selectfont}
+\newsavebox{\proofline}
+\renewcommand{\FancyVerbFormatText}[1]{%
+ \if\relax\detokenize{#1}\relax
+  \vrule width 0pt height 3.73pt depth 0pt\relax
+ \else
+  \sbox{\proofline}{#1}%
+  \vrule width 0pt height 8pt depth 2.45pt\relax
+  \ifdim\wd\proofline>502pt \smash{\resizebox{502pt}{!}{\usebox{\proofline}}}%
+  \else\smash{\usebox{\proofline}}\fi
+ \fi}
+\newcommand{\listingformat}{\offinterlineskip}
+\setminted{style=xcode,fontsize=\listingfont,linenos,stepnumber=5,numberblanklines=true,
+numbersep=10pt,xleftmargin=21pt,tabsize=2,formatcom=\listingformat,
+listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}
+\newcommand{\proofpage}[4]{%
+  \clearpage
+  \thispdfpagelabel{A#1}\hypertarget{leaf#1}{\strut}\vspace{-\baselineskip}\par
+  \ifnum#1=1\pdfbookmark[0]{Complete Lean proof}{formal}\fi
+  \pdfbookmark[1]{A#1. #4}{proof.#1}%
+  \noindent{\sffamily\fontsize{9.1}{11}\selectfont
+    \textbf{BinaryStretch.lean}\hspace{.68em}{\fontsize{8.3}{9}\selectfont #2--#3}%
+    \hspace{1.25em}#4\hfill
+    \hyperlink{intro}{Paper}\hspace{.85em}\hyperlink{guide}{\textbf{Index}}\hspace{1.05em}\textbf{A#1}\par}
+  \vspace{2pt}\hrule height .45pt\vspace{4pt}%
+  \inputminted[firstline=#2,lastline=#3,firstnumber=#2]{lean4}{BinaryStretch.lean}%
+}
+\input{proof-pages}

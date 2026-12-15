@@ -1,0 +1,65 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=.93in,right=.93in,top=.58in,bottom=.60in]{geometry}
+\usepackage{amsmath,amssymb,lmodern,fontspec}
+\usepackage{xcolor,graphicx,booktabs,minted,microtype}
+\usepackage[hidelinks,unicode,bookmarksopen=true,bookmarksopenlevel=0]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+  pdftitle={Imitating randomness with pseudorandomness},
+  pdfauthor={Brian Mingus},
+  pdfsubject={A binary generator with linear stretch for adaptive branching programs},
+  pdfkeywords={pseudorandomness, branching programs, time-space tradeoffs, Lean, PaperLib},
+  pdflang={en-US},pdfdisplaydoctitle=true}
+\directlua{luaotfload.add_fallback("leanextras",{"DejaVuSansMono:mode=harf","FreeMono:mode=harf"})}
+\setmainfont{Latin Modern Roman}
+\setsansfont{IBM Plex Sans}
+\setmonofont{JetBrains Mono NL}[Ligatures=NoCommon,Scale=1,RawFeature={fallback=leanextras}]
+\pdfvariable suppressoptionalinfo 767
+\pagestyle{empty}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\definecolor{ash}{gray}{.31}
+\definecolor{ink}{gray}{.07}
+\newcommand{\bodytype}{%
+ \fontsize{11.56}{14.8}\selectfont
+ \abovedisplayskip=5pt\belowdisplayskip=5pt
+ \abovedisplayshortskip=3pt\belowdisplayshortskip=4pt}
+\newcommand{\meta}{\sffamily\fontsize{9.2}{11.4}\selectfont}
+\newcommand{\headrow}[2]{%
+ \noindent{\meta\textbf{#1}\hfill{\color{ash}#2}\quad
+ \makebox[16pt][r]{\textbf{\thepage}}}\par
+ \vspace{4pt}{\color{ink}\hrule height .62pt}\vspace{10pt}}
+\newcommand{\leaf}[4]{%
+ \clearpage\phantomsection\hypertarget{#1}{}\pdfbookmark[0]{#3}{nav.#1}%
+ \headrow{#2}{\hyperlink{intro}{Brian Mingus}\qquad\hyperlink{leaf1}{Lean appendix}}%
+ {\sffamily\bfseries\fontsize{19.2}{22}\selectfont #4\par}\vspace{1pt}}
+\newcommand{\subhead}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.6}{14.8}\selectfont #1\par}\nobreak}
+\newcommand{\term}[1]{\par{\sffamily\bfseries\fontsize{10.5}{13}\selectfont #1.}\enspace}
+\makeatletter
+\newcommand{\fig}[4]{%
+ \par\begingroup\setlength{\parskip}{0pt}\vspace{4pt}%
+ % These Cairo PDFs already carry a transparency group. Keep luatex.def from adding a second.
+ \let\Gread@transgrouptrue\Gread@transgroupfalse%
+ \noindent\makebox[\linewidth][c]{\includegraphics[width=#1\linewidth]{figures/#2.pdf}}\par
+ \nobreak\vspace{4pt}{\sffamily\fontsize{9.8}{12.0}\selectfont
+ \textbf{Figure #3.}\enspace #4\par}\endgroup\vspace{3pt}}
+\makeatother
+\newcommand{\refn}[1]{\hyperlink{ref#1}{\textup{[#1]}}}
+\newcommand{\refitem}[2]{\par\noindent\hypertarget{ref#1}{}\hangindent=1.75em\hangafter=1\makebox[1.75em][l]{[#1]}#2\par}
+\newcommand{\sourceentry}[3]{\hyperlink{leaf#1}{\texttt{#3}}&
+ \hyperlink{leaf#1}{#2}&\hyperlink{leaf#1}{\textsf{\textbf{A#1}}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\perm}[1]{\mathsf{#1}}
+\newcommand{\done}{\hfill\(\square\)}
+\input{entries}
+\begin{document}
+\bodytype
+\input{article}
+\input{appendix}
+\end{document}
