@@ -3,7 +3,9 @@
 from __future__ import annotations
 import argparse
 import hashlib
-import json
+import io
+import urllib.request
+import zipfile
 import os
 from pathlib import Path
 import re
@@ -19,8 +21,32 @@ PROOF = ROOT/'proof'
 SOURCE = PROOF/'BinaryStretch.lean'
 TITLE = 'Imitating randomness with pseudorandomness — A restricted analogue of P versus NP'
 PDF = ROOT/'Imitating-Randomness.pdf'
-BODY = 8
-INDEX_PAGE = 5
+LNCS_URL = ('https://cms-resources.apps.public.k8s.springernature.io/springer-cms/'
+            'rest/v1/content/27851904/data/LaTeX2e%20Proceedings%20Template%20ZIP')
+LNCS_SHA256 = '04ec99046ad9867f6cd54ffd1ef8c47c767b327d1baec77536db0528cd492fa2'
+
+
+def stage_class(stage):
+    """Use Springer's original class file, never execute an unpinned download."""
+    dest = stage/'llncs.cls'
+    supplied = os.environ.get('LLNCS_CLS')
+    if supplied:
+        data = Path(supplied).read_bytes()
+    elif dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == LNCS_SHA256:
+        return
+    else:
+        lookup = subprocess.run(['kpsewhich', 'llncs.cls'], capture_output=True, text=True)
+        local = Path(lookup.stdout.strip())
+        data = local.read_bytes() if local.is_file() else b''
+        if hashlib.sha256(data).hexdigest() != LNCS_SHA256:
+            with urllib.request.urlopen(LNCS_URL, timeout=45) as response:
+                archive = io.BytesIO(response.read())
+            with zipfile.ZipFile(archive) as z:
+                [entry] = [n for n in z.namelist() if Path(n).name == 'llncs.cls']
+                data = z.read(entry)
+    if hashlib.sha256(data).hexdigest() != LNCS_SHA256:
+        raise ValueError('Expected Springer LNCS 2.25 (2026-09-03). Set LLNCS_CLS to the pinned file.')
+    dest.write_bytes(data)
 
 
 def stage_input(stage):
@@ -42,7 +68,9 @@ def check(file,spans):
     with pdf.open(file) as doc:
         assert doc.metadata['title']==TITLE and doc.metadata['author']=='Brian Mingus'
         assert not doc.is_encrypted and not doc.embfile_count()
-        lines,colors,size=validate(doc,SOURCE,spans,BODY,INDEX_PAGE)
+        body=next(p.number for p in doc if p.get_label()=='A1')
+        index=next(p.number for p in doc if 'Challenge.BinaryStretch' in p.get_text())
+        lines,colors,size=validate(doc,SOURCE,spans,body,index+1)
         external=set()
         for p in doc:
             assert abs(p.rect.width-612)<0.1 and abs(p.rect.height-792)<0.1
@@ -57,14 +85,16 @@ def check(file,spans):
                 else:
                     assert l['kind'] in (pdf.LINK_GOTO, pdf.LINK_NAMED) and 0<=l['page']<len(doc),l
         assert 'https://github.com/mingusb/imitating-randomness' in external
-        assert len(external)>=7
-        markers=[link.get('page') for link in doc[INDEX_PAGE-1].get_links()
-                 if link.get('page',-1)>=BODY+1]
-        assert set(range(INDEX_PAGE,BODY)) <= {x.get('page') for x in doc[INDEX_PAGE-1].get_links()}
-        assert any(x.get('page') == INDEX_PAGE for x in doc[0].get_links())
-        assert markers.count(BODY+1)==6 and markers.count(len(doc)-1)==12
-        assert len(doc.get_toc())>=BODY+len(spans)
-        print(f'{BODY} text and guide pages, {len(spans)} Lean pages. US Letter, vector graphics.')
+        assert len(external)>=35
+        assert any(l.get('page')==body for l in doc[0].get_links())
+        markers=[link.get('page') for link in doc[index].get_links()]
+        assert markers.count(body+1)==6 and markers.count(len(doc)-1)==12
+        cited={l.get('nameddest','')[5:] for p in doc for l in p.get_links()
+               if l.get('nameddest','').startswith('cite.')}
+        bibliography=re.findall(r'\\bibitem\{(\w+)\}', (HERE/'article.tex').read_text())
+        assert len(cited)==len(bibliography) and cited==set(bibliography)
+        assert len(doc.get_toc())>=12+len(spans)
+        print(f'{body} text and guide pages, {len(spans)} Lean pages. US Letter, vector graphics.')
         print(f'{lines:,} lines, {colors} syntax colors, minimum Lean size {size:.2f} pt.')
         print('Printed line numbers and non-whitespace text match. Internal links and page labels checked.')
 
@@ -81,6 +111,7 @@ def main():
     if a.check_only:
         check(PDF,spans)
         return
+    stage_class(stage)
     env=dict(os.environ,SOURCE_DATE_EPOCH='1797292800',FORCE_SOURCE_DATE='1',TZ='UTC')
     # With older minted releases the formatter may need a different Python.
     bin_dir=os.getenv('MINTED_BIN')
@@ -96,7 +127,7 @@ def main():
                 raise SystemExit(f'Inspect {log.name}')
     log=(stage/'paper.log').read_text(errors='replace')
     problems=[line for line in log.splitlines() if re.search(
-        r"Missing character:|Overfull \\[hv]box|undefined references|multiply defined|duplicate ignored",line)]
+        r"Missing character:|LaTeX Warning: (?:Label|Citation|Reference)|Overfull \\[hv]box|undefined references|multiply defined|duplicate ignored",line)]
     if problems:
         raise SystemExit('\n'.join(problems[:12]))
     check(stage/'paper.pdf',spans)

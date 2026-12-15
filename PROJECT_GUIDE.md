@@ -30,11 +30,17 @@ The dots show how the rule works at a small size. The guarantee is asymptotic. F
 
 Is the first extra bit zero? With a written calculation a reader can check the answer exactly. Take away the calculation and a reader with the same memory and read limits can barely beat a coin toss on random inputs. Almost every yes input forces the checker to inspect a number of certificate bits proportional to the input length.
 
-Page 6 proves this restricted comparison with a fixed, rereadable certificate. Every read of the certificate counts. Ordinary polynomial multiplication already solves the problem in polynomial time. [P versus NP](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) remains open.
+Section 7 proves this restricted comparison with a fixed, rereadable certificate. Every read of the certificate counts. Ordinary polynomial multiplication already solves the problem in polynomial time. [P versus NP](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) remains open.
 
 ## The paper and the code
 
-The first five pages explain the construction, the proof and the conversion to a prescribed output length. Pages 6–8 develop consequences for checking answers, storing an index, testing data, searching Boolean assignments and simulating a Bell test when the devices share the seed that determines the settings. The index on page 5 links directly to the complete, syntax-highlighted Lean source on pages A1–A18.
+Sections 1–5 present the rule, the proof and the conversion to a prescribed output length. The index in Section 6 links directly to the syntax-highlighted Lean source on pages A1–A18.
+
+- Section 7 asks how much of a certificate the reader must inspect and when rereading it is necessary.
+- Sections 8–9 apply the bound to indexing, lossless compression, counting and selection. A separate algebraic argument gives the exact number of independent parity constraints the construction always meets.
+- Section 10 studies repeated observations, adaptive sampling and limited disclosures from stored data.
+- Sections 11–12 use the same sequence of fair tosses in a stopping game and a Bell test. In both examples the seed determines the tosses.
+- Section 13 explains the resource limits behind these comparisons.
 
 - [The original statement](proof/BinaryStretch.lean#L99) uses bit vectors and an integer count. [The final theorem](proof/BinaryStretch.lean#L1177) proves it.
 - [The PaperLib formulation](proof/BinaryStretch.lean#L132) uses decision branching programs. [The equivalence](proof/BinaryStretch.lean#L1172) connects the two formulations.

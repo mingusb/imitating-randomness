@@ -1,83 +1,101 @@
-% 1. The question and a worked example.
-\hypertarget{intro}{}\pdfbookmark[0]{Imitating randomness with pseudorandomness}{nav.intro}%
-\headrow{WHITE PAPER\qquad COMPUTATIONAL COMPLEXITY}{\hyperlink{guide}{Lean proof}\qquad December 2026}
-\vspace{3pt}
-{\sffamily\bfseries\fontsize{27}{28.8}\selectfont
-Imitating randomness\\with pseudorandomness\par}
-{\sffamily\fontsize{14.6}{16.5}\selectfont
-\hyperlink{discussion}{A restricted analogue of P versus NP}\par}
-\vspace{1pt}
-{\sffamily\fontsize{11.1}{14}\selectfont\textbf{Brian Mingus}\enspace
-\textcolor{ash}{Independent researcher}\par}
-\vspace{7pt}
-{\fontsize{13.2}{16.5}\selectfont\itshape
+\title{Imitating Randomness with Pseudorandomness}
+\titlerunning{Imitating Randomness with Pseudorandomness}
+\subtitle{A Restricted Analogue of P versus NP}
+\author{Brian Mingus}
+\authorrunning{B. Mingus}
+\institute{Independent researcher}
+\maketitle
+\hypertarget{intro}{}
+\begin{abstract}
+How well can a reader with limited time and memory tell whether extra
+bits appended to a random string came from a fixed rule or from fresh
+coin tosses? The reader may inspect the original string. Bogdanov, Papakonstantinou and Wan asked
+in 2012 whether a binary generator can save a fixed fraction of the
+random bits against branching programs that choose their reads adaptively.
+I give an explicit construction. For each fixed linear read budget,
+the number of appended bits and the allowed working memory both grow
+linearly with the seed length, while distinguishing advantage falls
+exponentially. The proof records a small sample of the positions visited
+during each run. This record divides the run into two checks that each
+miss many positions. A polynomial identity then cancels the dependence
+on the reader. The resulting separation between checking and predicting
+one bit holds under the stated resource limits. The unrestricted P versus
+NP question remains open. The \hyperlink{leaf1}{appendix} includes the Lean proof of the
+binary bound.
+\keywords{Pseudorandom generators \and Branching programs \and Time--space tradeoffs \and Formal verification}
+\end{abstract}
+
+\section{A binary rule for extending a seed}\label{sec:rule}
 I give you a random string and a rule for extending it. Then I show you
-the extra bits. Did I use the rule, or did I toss a fresh coin for each bit?\par}
+the extra bits. Did I use the rule, or did I toss a fresh coin for each bit?
 
 You could apply the rule yourself. If I used it, the answers always match.
 If I tossed \(b\) fair coins, the chance of a match is \(2^{-b}\).
 
-In 2012, Bogdanov, Papakonstantinou and Wan~\refn{1} asked whether we can
+In 2012, Bogdanov, Papakonstantinou and Wan~\cite{1} asked whether we can
 save a fixed fraction of the random bits when an observer chooses which
-bits to read and reread. Their construction required a large alphabet.
+bits to read and reread. Their construction for adaptive readers
+required a large alphabet. They asked for any positive constant saving
+over a binary alphabet.
 
-\term{Two symbols suffice}
+\subsubsection{Two symbols suffice.}
 I give a binary rule that appends a number of bits proportional to the seed
 length. For any fixed linear read budget, I can let memory grow linearly and
 still keep the observer's advantage exponentially small. The key is to split
 each run into two groups of steps that each miss many positions.
 
 A limited reader can check a written calculation of the first extra bit.
-Unaided it can barely beat chance \hyperlink{discussion}{(page~6)}. The bit is
+Without the calculation it can barely beat chance (Sect.~\ref{sec:discussion}). The bit is
 computable in polynomial time. P versus NP remains open.
 
-\subhead{How to make the extra bits}
-For a seed of \(m\) bits, let \(n\) be the largest power of two at most \(m/9\).
+\subsection{How to make the extra bits}
+For a seed of \(m\ge9\) bits, let \(n\) be the largest power of two at most \(m/9\).
 Take four consecutive \(n\)-bit words \(u_1,u_2,v_1,v_2\), then a \(5n\)-bit mask
-\(z\). Leave the seed intact. Read the four words
+\(z\). Leave the seed intact. Any bits beyond the first \(9n\) are unused. Read the four words
 as polynomials with binary coefficients, lowest coefficient first. Multiply
 over \(\F\), where \(1+1=0\), and shift the result along the mask. Each
 new bit is the parity of the selected mask bits,
 \[
- H(T)=u_1(T)u_2(T)v_1(T)v_2(T)=\sum_j H_jT^j,\qquad
+ H=u_1u_2v_1v_2=\sum_j H_jT^j,\qquad
  F_i=\bigoplus_{j:H_j=1}z_{i+j}\quad(0\le i<b\le n).
 \]
-\fig{.907}{window}{1}{A four-bit example. Each filled dot selects one mask bit.
+\diagram{window}{A four-bit example. Each filled dot selects one mask bit.
 An odd number of selected ones gives 1. Shifting the same pattern one place per row gives
 \(1,1,1,0\). The diagram shows the first 16 mask bits.}
-Here the four words are \(1101,1110,1010,1001\) in that order. The first
+In Fig.~\ref{fig:window} the four words are \(1101,1110,1010,1001\) in that order. The first
 row selects positions \(0,2,3,4,6,8,9,10\). Seven of those bits are 1.
 The last four mask bits play no role in this example.
 
-\term{How large is large?}
+\subsubsection{Size of the guarantee.}
 For \(m\) reads, \(18\cdot2^{1870}\) seed bits suffice. The proof gives no
 guarantee at the scale of the example.
 
-
-% 2. Exact resource bound and reduction to a correlation estimate.
-\leaf{theorem}{THE BINARY STRETCH THEOREM}{The bound and the adaptive reader}{What can the observer learn?}
-
+\section{What can the observer learn?}\label{sec:theorem}
 A \emph{branching program} reads one bit at each step. The step number and
 current state determine the address. The bit at that address determines
 which of two transitions to take. Width \(2^s\) means that \(s\) bits record
 the current state. The program can choose a new address at every step,
 including one it has read before.
 
-\subhead{Theorem}
+\begin{theorem}\label{thm:binary}
 Fix a positive integer \(K\). There are integers \(m_0\ge C\ge2\)
 with the following property. For any seed length \(m\ge m_0\), let
 \(b=\lfloor m/C\rfloor\).
-Let \(X\) be a uniform \(m\)-bit seed, \(F(X)\) the \(b\) bits on page~1, and
+Let \(X\) be a uniform \(m\)-bit seed, \(F(X)\) the \(b\) appended bits, and
 \(U\) an independent uniform \(b\)-bit string. Give a program \(A\) at most
 \(Km\) reads and \(b+1\) bits of state. Let 1 mean that
 \(A\) reports that the extra bits came from the rule. Then
 \begin{equation}
  \left|\Pr[A(X,F(X))=1]-\Pr[A(X,U)=1]\right|\ \le\ 2^{-2(b+1)} .
- \tag{1}
+ \label{eq:main}
 \end{equation}
-The left side is the \emph{distinguishing advantage}. Only reads of the four data words count. The program may be
-chosen separately for every mask, unused seed suffix and proposed string
-of extra bits. Thus the observer may inspect all three for free. Fixing
+Only reads of the four data words count. The program may be chosen
+separately for every mask, unused seed suffix and proposed string
+of extra bits.
+\end{theorem}
+The left side of (1) is the \emph{distinguishing advantage}. The reader
+can use the mask, unused bits and proposed tail without spending reads
+or state bits. Fixing
 and then averaging independent random coins gives the same bound for
 a randomized observer.
 
@@ -85,7 +103,7 @@ I first bound the correlation between the program's answer and the parity
 of any nonempty selection of extra bits. I then use those bounds to handle
 a test of the entire string.
 
-\subhead{Why adaptivity is the difficulty}
+\subsection{Why adaptivity is the difficulty}
 Write \(W=(u_1,u_2,v_1,v_2,z)\). For any nonzero \(b\)-bit string \(\lambda\),
 interpret \(\lambda\) as a polynomial too. The bits set to 1 in \(\lambda\)
 select outputs to add modulo two. The sign of this parity is
@@ -99,7 +117,7 @@ of \(H\lambda\) and sums modulo two. When the four words are nonzero,
 Its acceptance bit \(P(W)\) can depend on the very bit of the mask
 that would cancel the sign.
 
-\term{The estimate to prove}
+\subsubsection{The estimate to prove.}
 For an integer \(k\ge1\), choose
 \[
  d=k+4,\qquad D=2^d,\qquad n=D^{81}B,\qquad B\ge D^4 ,
@@ -108,13 +126,15 @@ where \(B\) is an integer. For at most \(kn\) data reads and \(B\) bits of state
 I will show that for every \(1\le b\le n\) and \(\lambda\ne0\),
 \begin{equation}
  \left|\E_W P(W)f_\lambda(W)\right|\le 2^{1-4B}.
- \tag{2}
+ \label{eq:parity}
 \end{equation}
 Here \(W\) is uniform. The unused seed bits and the candidate string
 are fixed. The program is still allowed to depend on \(z\). To control that dependence,
 I describe one run by two checks, each blind to many input bits.
+Related partitions appear in Beame, Jayram and Saks~\cite{bjs} and in
+the 2012 construction~\cite{1}. Here the reader's path determines the split.
 
-\term{How to split a run}
+\subsubsection{How to split a run.}
 Pad the run to \(kn\) steps. Split it into \(r=D^4\) intervals of length
 \(t=kn/r\). A position \(j\) is visited if the program reads bit \(j\)
 of \emph{any} of the four words. Colour each interval independently black
@@ -123,20 +143,17 @@ or white. A position visited in \(a\) intervals escapes black with probability
 \(n2^{-k}=16L\) missed positions in expectation for each colour, where
 \(L=n/D\).
 
-
-% 3. The sampled record.
-\leaf{record}{THE PROOF}{One record per retained run}{One short record per run}
-
+\section{One short record per run}\label{sec:record}
 We need a colouring in which each colour misses many positions. We
 also need to recover that colouring without replaying the entire run.
 
-\term{Existence}
+\subsubsection{Existence.}
 Changing one interval's colour changes either count by at most \(t\).
-The Efron--Stein inequality bounds each variance by \(rt^2\le L^2\).
+The Efron--Stein inequality~\cite{con} bounds each variance by \(rt^2\le L^2\).
 Some colouring has sum of squared deviations at most \(2L^2\).
 For this colouring each colour misses at least \(8L\) positions.
 
-\term{A short description}
+\subsubsection{A short description.}
 Sample \(\ell=D^2B\) positions uniformly with replacement and put
 \(\eta=DB\). For each interval, mark the sample slots it visits. Using
 only these marks, choose a colouring in which each colour misses at least
@@ -145,7 +162,7 @@ fallback. Discard the run if either colour misses fewer than \(L\)
 actual positions.
 
 For a fixed run, colouring and colour, let \(q\) be the missed fraction of
-positions. The missed sample count \(Z\) is binomial. Bernstein's inequality gives
+positions. The missed sample count \(Z\) is binomial. Bernstein's inequality~\cite{con} gives
 \[
  \Pr\{|Z-\ell q|>3\eta\}
  \le 2\exp\!\left(\frac{-9\eta^2}{2\ell q(1-q)+2\eta}\right)
@@ -158,12 +175,12 @@ least \(L\) actual misses. A union bound over \(2^{r+1}\) choices costs
 at most \(2^{-4B}\), since \(r\le B\). Averaging over runs fixes a single
 sample with at most that fraction discarded.
 
-\fig{.90}{record}{2}{Each circle is a state at an interval boundary. A dot records a visit.
+\diagram{record}{Each circle is a state at an interval boundary. A dot records a visit.
 Here only white intervals visit the first sample position and only black intervals visit
 the second. The marks determine which intervals each check must replay.}
 
-\term{Replay}
-Record all boundary states and the sample marks. This takes
+\subsubsection{Replay.}
+Record all boundary states and the sample marks (Fig.~\ref{fig:record}). This takes
 \[
  B(r+1)+r\ell\le h,\qquad h=D^7 B.
 \]
@@ -175,17 +192,14 @@ If both pass, induction over intervals forces the actual states and marks.
 Each retained accepting run therefore passes exactly one record.
 All other runs pass none.
 
-\term{What a check cannot see}
+\subsubsection{What a check cannot see.}
 For each successful check choose \(L\) missed positions by a fixed rule.
 Flip bits in the first two words at positions missed by black. The black
 check and its chosen set stay unchanged, since a first differing read
 would have to visit a missed position. The white check enjoys the same
 invariance for the last two words. The two missed sets may even be disjoint.
 
-
-% 4. Remove the dependence on the adaptive reader.
-\leaf{cancellation}{THE PROOF}{Sixteen signs and the final bound}{The cancellation of sixteen signs}
-
+\section{The cancellation of sixteen signs}\label{sec:cancellation}
 The two checks can interfere. A flip invisible to black can change what
 white reads, and conversely. I remove both checks before averaging over
 the mask.
@@ -195,8 +209,8 @@ Draw four independent uniform \(h\)-subsets \(a,b',c,e\) of the \(n\) positions.
 Write \(W_{ab'}^{ce}\) for the result of flipping them in the four words,
 respectively, and omit indices for unchanged words. Put
 \[
- J=\binom nh,\qquad \pi=\binom Lh/J,\qquad
- R_{ab'}=R\,\ind[a,b'\subseteq\mathcal U],\qquad
+ J=\binom nh,\quad \pi=\binom Lh/J,\quad
+ R_{ab'}=R\,\ind[a,b'\subseteq\mathcal U],\quad
  S_{ce}=S\,\ind[c,e\subseteq\mathcal V],
 \]
 where \(\mathcal U,\mathcal V\) are the two chosen sets. A failed check has weight
@@ -211,7 +225,7 @@ This gives
 \]
 For fixed \(W\), the first weight factors into two indicators, one independent
 of \(a\), the other of \(b'\). The second weight similarly splits for \(c,e\).
-Apply Cauchy--Schwarz once per variable~\refn{2}. At each step, average first
+Apply Cauchy--Schwarz once per variable~\cite{2,raz}. At each step, average first
 over that variable, bound its independent factor by one, then expand the
 square with two independent copies. Jensen's inequality averages over \(W\).
 Writing \(b_0,b_1\) for the copies of \(b'\), we obtain
@@ -219,12 +233,12 @@ Writing \(b_0,b_1\) for the copies of \(b'\), we obtain
  \pi^{64}|\mu|^{16}\le
  \E\!\!\prod_{i,j,p,q\in\{0,1\}}\!\! f_\lambda(W_{a_i b_j}^{c_p e_q}) .
 \]
-\fig{.84}{corners}{3}{The four small squares correspond to the four choices of \(a_i,b_j\).
+\diagram{corners}{The four small squares correspond to the four choices of \(a_i,b_j\).
 Each contains the four choices of \(c_p,e_q\). Multiplying the sixteen signs cancels all
 four original words and keeps the same mask \(z\).}
 
 Each variable enters the polynomial product linearly. Identify each set
-with its indicator polynomial. The product of signs is therefore
+with its indicator polynomial. The product of the sixteen signs in Fig.~\ref{fig:corners} is therefore
 \[
  (-1)^{\langle z,\,(a_0+a_1)(b_0+b_1)(c_0+c_1)(e_0+e_1)\lambda\rangle}.
 \]
@@ -233,7 +247,7 @@ difference. Since \(\F[T]\) has no zero divisors and \(\lambda\ne0\), averaging
 over \(z\) gives zero unless some pair of sets coincides. The union bound gives
 \(\pi^{64}|\mu|^{16}\le4/J\), since each pair coincides with probability \(1/J\).
 
-\term{Adding the records}
+\subsubsection{Adding the records.}
 Since \(8h\le L\), each factor of \(\pi\) is at least \(7/(8D)\).
 Thus \(\pi^4\ge2^{-(4d+1)h}\) and \(J\ge(n/h)^h=2^{74dh}\). As \(d\ge5\)
 and \(h\ge4B\), these imply
@@ -243,28 +257,29 @@ and \(h\ge4B\), these imply
 \]
 The last sum covers every record and the discarded runs, proving (2).
 
-
-% 5. The formal bound, the output-length corollary and source index.
-\leaf{guide}{THE CONCLUSION}{The output length and proof index}{How many random bits can we save?}
-
+\section{How many random bits can we save?}\label{sec:guide}
 Fix the unused seed bits. Write \(P_s(W)\) for acceptance given candidate
 \(s\in\bits^b\). The signed difference in (1), conditional on the fixed bits, is
 \[
  2^{-b}\sum_s\E_W P_s(W)\big(2^b\ind[F(X)=s]-1\big)
  =2^{-b}\sum_s\sum_{\lambda\ne0}(-1)^{\lambda\cdot s}
-       \E_W P_s(W)f_\lambda(W).
+      \E_W P_s(W)f_\lambda(W).
 \]
-The equality is the parity expansion of the indicator. For \(b\le B\),
+The equality uses the Fourier expansion of the indicator~\cite{four}. For \(b\le B\),
 (2) bounds the absolute difference by
-\((2^b-1)2^{1-4B}\le2^{-2B}\). Average over the unused bits.
+\[
+ \Delta=(2^b-1)2^{1-4B}\le 2^{-2B}.
+\]
+The same bound holds after averaging over the unused bits.
 
-\term{Every sufficiently large seed length}
+\subsubsection{Every sufficiently large seed length.}
 Take \(k=18K\), \(D=2^{k+4}\), \(C=18D^{81}\) and \(m_0=18D^{85}\).
 For \(m\ge m_0\) the chosen power of two satisfies \(9n\le m<18n\).
-Then \(B=n/D^{81}\) is an integer at least \(D^4\), \(Km\le kn\) and
-\(b=\lfloor m/C\rfloor<B\). Hence \(b+1\le B\), proving (1).\done
+Now \(B=n/D^{81}\) is integral, \(B\ge D^4,\ Km\le kn\) and
+\(b=\lfloor m/C\rfloor<B\), so \(b+1\le B\).
+This proves Theorem~\ref{thm:binary}. We will also use \(\Delta<2^{-3b-3}\).
 
-\term{The 2012 question}
+\subsubsection{The 2012 question.}
 For a requested output of \(M\) bits and a budget of \(aM\) reads, use
 \(K=2\lceil a\rceil\) for fixed \(a>0\). With the corresponding \(C\), take
 \[
@@ -276,27 +291,35 @@ Truncate to \(M\) bits. A test can ignore the rest, and truncation preserves
 uniformity. This saves \(\lfloor\rho M\rfloor\) bits at width \(2^{\rho M}\) and advantage
 at most \(2^{-2\rho M}\). Generation costs \(O(m^2)\) bit operations. Taking
 \(\rho=1/(2m_0)\) covers shorter lengths too. There the saving rounds to zero,
-so return the seed.
+so return the seed. The saving is a positive fraction that depends on the read budget.
+The fraction proved here is smaller than the one percent example in~\cite{1}.
 
-\subhead{What the proof checkers verified}
-{\fontsize{10.15}{12.1}\selectfont\setlength{\parskip}{3.15pt}
-I formalized (1) on bits and with PaperLib~\refn{3}, fixing four statements separately from the proof.
-The output-length conversion, private coins and the discussion of \hyperlink{discussion}{P versus NP},
-\hyperlink{prediction}{prediction} and \hyperlink{bell}{Bell tests} are deductions in the text.
+\section{What the proof checkers verified}\label{sec:checks}
+I formalized (1) directly on bits and with PaperLib~\cite{3}. The comparison
+statements are my formalizations of a question posed in prose. The Lean
+proof counts all \(2^b\) selectors in the error estimate. The slightly
+sharper \(\Delta\) above omits the empty selector. This refinement, the
+output-length conversion, the extension to independent coins and the
+following applications are deductions in the text. The appendix contains
+the complete local Lean proof.
 
-\term{Statements}
-In Lean~4.36.0, \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/verification/replay.txt}{\texttt{lake comparator --paranoid}} checked the proof with separate definitions
-and as a single file against the same four statements. Lean's default and paranoid kernels, lean4lean,
+\subsubsection{Statements.}
+I used
+\href{https://github.com/leanprover/lean4/releases/tag/v4.36.0}{Lean~4.36.0} and the tests described in~\cite{review}. The command \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/verification/replay.txt}{\mbox{\texttt{lake comparator --paranoid}}} checked the proof with separate definitions
+and as a single file against four separately fixed statements. Lean's default and paranoid kernels, lean4lean,
 nanoda, con-leche and con-ron accepted both. Separate \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/verification/crosscheck.txt}{\texttt{--compare} runs} of con-leche
 and con-ron confirmed all four matches.
 
-\term{Replay}
+\subsubsection{Replay.}
 \texttt{leanchecker} and lean4lean replayed the module. Two builds on the same host gave
 identical proof exports. All imported axioms come from Lean's \texttt{Init}. Each theorem uses only \texttt{propext}, \texttt{Classical.choice}
 and \texttt{Quot.sound}. The \href{https://github.com/mingusb/imitating-randomness/tree/main/proof/verification}{logs and audit} record 13 pinned libraries and 43 direct PaperLib references.
-The \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/BinaryStretch.lean}{\lengthinlines-line proof} is indexed below.\par}
+Table~\ref{tab:index} links to the \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/BinaryStretch.lean}{\lengthinlines-line proof}.
 
-{\fontsize{9.25}{11.1}\selectfont\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.05}
+\begin{table}[htbp]
+\hypertarget{guide}{}
+\caption{Lean declarations. Each entry links to the corresponding proof page.}\label{tab:index}
+\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
 \toprule
 \sffamily\textbf{Declaration}&\sffamily\textbf{Line}&\sffamily\textbf{Page}&\sffamily\textbf{Role}\\
@@ -308,67 +331,53 @@ The \href{https://github.com/mingusb/imitating-randomness/blob/main/proof/Binary
 \entryEquiv&Equivalence of the two tests\\
 \entryResult&The result for the original test\\
 \bottomrule
-\end{tabular*}\par}
-\subhead{Sources for the proof}
-{\fontsize{9.45}{11.3}\selectfont\setlength{\parskip}{2.7pt}
-\refitem{1}{A. Bogdanov, P. A. Papakonstantinou and A. Wan.
-\href{https://doi.org/10.1007/978-3-642-32512-0_38}{Pseudorandomness for linear length branching programs and stack machines}.
-\emph{APPROX/RANDOM}, 447--458 (2012).
-\href{https://www.cs.columbia.edu/~atw12/papers/linearlength14.pdf\#page=4}{\textbf{Full version, \S1.2, p.~4.}}}
-\refitem{2}{L. Babai, N. Nisan and M. Szegedy.
-\href{https://doi.org/10.1016/0022-0000(92)90047-M}{Multiparty protocols, pseudorandom generators for logspace, and time-space trade-offs}.
-\emph{J. Comput. Syst. Sci.} \textbf{45}, 204--232 (1992).}
-\refitem{3}{The Formal Papers Authors. \href{https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819}{\emph{Formal Papers: A Shared Lean 4 Library and Formalized Paper Corpus}} (2026).
-PaperLib revision \texttt{6fbdced1be1c}, Lean 4.36.0.}
-}
+\end{tabular*}
+\end{table}
+The \href{https://github.com/mingusb/imitating-randomness}{public repository at
+\texttt{github.com/mingusb/imitating-randomness}}
+includes the Lean source, verification records and instructions for reproducing
+the checks.
 
+\section{Can checking be easier than solving?}\label{sec:discussion}
+In P a deterministic algorithm decides the answer in polynomial time. In NP
+a deterministic polynomial-time checker accepts a short certificate on each
+yes input and none on a no input. Short means polynomial in the input length.
+Does P equal NP?~\cite{4}
 
-% 6. Deductions in the read model. The proof tape is a fixed input, not fresh guesses.
-\leaf{discussion}{DISCUSSION\qquad P VERSUS NP}{Checking versus solving under read limits}{Can checking be easier than solving?}
-{\fontsize{11.15}{13.75}\selectfont\setlength{\parskip}{4pt}
-A problem is in P if a deterministic algorithm decides it in polynomial time.
-It is in NP if a deterministic polynomial-time checker accepts some short
-certificate for every yes input and none for a no input. Short means polynomial
-in input length. Does every problem in NP belong to P?~\refn{4}
+Ask whether \(F_0=0\). Multiplication puts this problem in P.
+Take any fixed integer \(K\ge13\) in Sect.~\ref{sec:guide}. With \(Km\) bit reads and \(b+1\)
+bits of state, a reader can check a written calculation exactly. Without it,
+the reader can barely beat chance. Every certificate read counts.
 
-Ask whether the first extra bit \(F_0\) is zero. Multiplication puts this
-problem in P. Fix any integer \(K\ge13\) on page~5.
-Give a reader \(Km\) bit reads and \(b+1\) bits of state. Under these limits, \emph{a written calculation
-changes what is possible}. The reader can check the answer exactly, even
-paying for every read of the calculation. On its own it can barely beat chance.
-
-\term{Without a certificate}
-For a guess \(g\), apply (2) to the indicators of \(g=0\) and \(g=1\) and
-subtract. On uniform seeds,
+\subsubsection{Without a certificate.}
+For a prediction \(g\), apply (2) to the indicators of \(g=0\) and \(g=1\), then subtract. On uniform seeds,
 \[
  \left|\Pr[g=F_0]-\tfrac12\right|
  =\tfrac12\left|\E(-1)^{g+F_0}\right|\le 2^{1-4B}.
 \]
-\term{How much must a checker read?}
-Give the checker a fixed-length, read-only certificate.
-Require exact verification as above. For each fixed certificate
-\(c\), its acceptance bit \(V_c\) vanishes when \(F_0=1\). Thus (2) gives
-\(\Pr[V_c=1]=\E[V_c(-1)^{F_0}]\le 2^{1-4B}\). In (2) the mask and \(c\)
-are free, so their reads can be replaced by dummy data reads.
+\subsubsection{How much must a checker read?}
+Give it a fixed-length read-only certificate. For each
+fixed certificate \(c\), its acceptance bit \(V_c\) vanishes when \(F_0=1\).
+So \(\Pr[V_c=1]=\E[V_c(-1)^{F_0}]\le2^{1-4B}\) by (2), with dummy
+reads for \(c\) and the free mask.
 
 On each yes input let \(r\) be the fewest distinct certificate bits inspected
-in an accepting run. A uniform certificate matches those bits and follows that
-run with probability at least \(2^{-r}\). A zero word forces \(F_0=0\).
-Otherwise the random mask makes the bit fair. Thus \(\Pr[F_0=0]>1/2\).
-Averaging over \(c\) gives \(2^{-t}\Pr[r\le t,F_0=0]\le 2^{1-4B}\), so
+in an accepting run. A uniform certificate follows that run with probability at least
+\(2^{-r}\). A zero word forces \(F_0=0\), otherwise the bit is fair. Thus
+\(\Pr[F_0=0]>1/2\). Averaging over \(c\) gives
 \[
+ 2^{-t}\Pr[r\le t,F_0=0]\le 2^{1-4B},\qquad
  \Pr[r\le t\mid F_0=0]<2^{t+2-4B}.
 \]
-For fixed \(K\), \(B\) grows linearly with \(m\). Taking \(t=2B\) forces more
-than \(2B\) reads on almost every yes input. Taking \(t=4B-2\) forces a
-certificate length of at least \(4B-1\).
+Take \(t=2B\). Almost every yes input requires linearly many distinct certificate
+bits, since \(B\) grows linearly with \(m\). Taking \(t=4B-2\) forces length at least \(4B-1\).
 
-\subhead{A linear number of reads suffices}
+\subsection{A linear number of reads suffices}
 Put \(a=\lceil n^{1/4}\rceil,\ h=a^3,\ q=4a\). Pad each word to \(ah\)
 bits. Split it into \(a\) chunks \(C_i(T)\) of \(h\) bits and write it as
 \(A(T^h,T)\), where \(A(X,T)=\sum_{i<a}X^i C_i(T)\).
-Call the four polynomials \(A_1,\ldots,A_4\).
-For each \(0\le j<q\), the certificate gives
+Use Toom--Cook evaluation points~\cite{toom}.
+For the four words the certificate gives, for each \(0\le j<q\),
 \[
  \underbrace{A_1(T^j,T),\ldots,A_4(T^j,T)}_{\text{four evaluations}},
  \qquad \underbrace{P_j(T)}_{\text{their product}},\qquad
@@ -380,45 +389,71 @@ check \(P_j\), then check \(\sum_{i<q}T^{ij}G_i=P_j\) for every \(j\). The polyn
 Its \(q\) distinct roots \(1,T,\ldots,T^{q-1}\) in the field of rational functions
 \(\F(T)\) force it to vanish. Substituting \(X=T^h\) recovers the true
 product \(H=\sum_i T^{ih}G_i\). Pair it with the mask, one \(G_i\) at a time.
-Accept just when the parity is zero. An honest calculation passes every
-comparison, and no other can.
+Accept just when the parity is zero. Only the true calculation passes all comparisons.
 
-\term{Why the reads fit}
-Both evaluation checks have the form \(\sum_i T^{ij}C_i\). Read coefficient
-\(t\) of all chunks together. Chunk \(i\) contributes to row \(j\) at position
-\(t+ij<t+q^2\). No later bit can affect position \(t\). Compare that position
-for all rows, slide the buffers, then flush the tails at the end.
-This uses \(O(q^3)\) bits. Each multiplication fits in \(O(h+q^2)\) bits too.
+\subsubsection{Why the reads fit.}
+In either evaluation check, read coefficient \(t\) of all chunks
+together. Chunk \(i\) contributes at \(t+ij<t+q^2\) in row \(j\). No later bit
+affects position \(t\). Compare that position in all rows, slide the buffers and
+flush the tails at the end. The buffers use \(O(q^3)\) bits and each product
+uses \(O(h+q^2)\).
 
 Each evaluation, product and coefficient takes \(h+4a^2,\ 4h+16a^2,\ 4h\)
 bits respectively, with zero padding. Read each of the \(48a^4+128a^3\)
 certificate bits twice, each data bit once and at most \(4hq\) mask bits.
-The \(4n+112a^4+256a^3=(116+o(1))n\)
-reads fit since \(13m\ge117n\). The \(O(n^{3/4})\) state bits also fit for large \(m\).
-\par}
-{\fontsize{9.3}{11.2}\selectfont
-\refitem{4}{S. Cook. \href{https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf\#page=2}{The P versus NP problem}, \S1. Clay Mathematics Institute.}\par}
+The total is \(4n+112a^4+256a^3=(116+o(1))n\) reads.
+Since \(13m\ge117n\), both this and \(O(n^{3/4})\) state bits fit for large \(m\).
 
+\subsubsection{Why read twice?}
+The checker above fixes all addresses before seeing the seed or
+certificate. For any exact checker with this restriction, colour its
+full schedule~\cite{bjs} as in Sects.~\ref{sec:theorem} and~\ref{sec:record},
+padding it to \(kn\) steps.
+Fix all \(r+1\) boundary states
+and the values of the \(c\) proof positions read by both colours. Each
+colour checks if \emph{some} assignment to its private positions realizes its
+intervals. Require start and acceptance as before. The private choices are
+disjoint, so passing both gives a valid certificate. Thus \(RS=RS(-1)^{F_0}\).
+Each check ignores its fixed missed set. Write \(h_0=D^7 B\) for the subset size in
+Sect.~\ref{sec:cancellation}. Its cancellation bound applies to each fixed
+choice, giving \(\E RS\le2^{-2h_0}\). Covering all yes inputs gives
+\[
+ \tfrac12<2^{c+B(r+1)-2h_0}.
+\]
+Since \(B(r+1)\le h_0\), at least \(h_0\) distinct certificate positions
+must be read twice or more.
 
-% 7. Deductions for indexing, data analysis and optimization.
-\leaf{prediction}{DISCUSSION\qquad PREDICTION}{Indexes, statistical power and search}{How much can preparation buy?}
-{\fontsize{11.15}{13.75}\selectfont\setlength{\parskip}{4pt}
+\subsubsection{What changes if addresses are adaptive?}
+Replace each twice-read proof bit by four cells \(A,B,P_0,P_1\). On the
+first visit use \(x=A\) and require \(P_x=0\). On the second use \(y=B\)
+and require \(P_{1-y}=1\). If \(x\ne y\), one cell would have to be both
+0 and 1. If they agree, the two marker cells are distinct. Each accepting run
+now reads every cell once. A rejecting run may read a marker twice.
+The four cells double the number of certificate reads. The total is at most
+\(4n+208a^4+512a^3=(212+o(1))n\), which fits \(Km\) for any fixed
+\(K\ge24\) and large \(m\). Thus a linear number of distinct proof bits is
+unavoidable, but revisiting them on accepting runs is a feature of the fixed schedule.
+
+\section{What can you save by knowing the rule?}\label{sec:prediction}
 Mark each number from \(0\) to \(n-1\) independently by a fair coin on each
 of four lists. Pick one marked number from each list and add the four numbers.
 A fifth list marks which sums to count. Is the number of qualifying choices odd?
 Each product coefficient \(H_j\) gives the parity for one sum \(j\). The fifth
 list is the mask \(z\), so the answer is exactly \(F_0\).
 
-\subhead{Study the first four lists for as long as you like}
-Save an index of \(a\) bits beside the unchanged lists~\refn{5}. Only then
-draw a fresh, independent mask of \(5n\) fair bits for the fifth list. The reader gets the mask
-and index for free, \(s\) bits of working memory and \(T\) reads of the original four.
+\subsection{Study the first four lists for as long as you like}
+Store an \(a\)-bit index beside the unchanged lists, as in a systematic data
+structure~\cite{5}. Then draw the fifth list as \(5n\) independent fair bits.
+Here both index and mask are free to inspect. Limit the reader to \(s\)
+working bits and \(T\) reads of the four lists.
 It could answer instantly with all \(4n-3\) coefficients saved. What if it can
 save only \(\sqrt n\) bits and work with another \(\sqrt n\)?
 Even \(51\%\) accuracy requires \(\Omega(n\log n)\) reads.
 
-\term{Why a short index fails}
-Suppose a deterministic reader is correct with probability \(1/2+\delta\).
+\subsubsection{Why a short index fails.}
+Suppose a deterministic reader is right with probability \(1/2+\delta\).
+Stop it after \(T\) reads even on a false index.
+Use the linear self-correction trick~\cite{almss,blr}.
 Guess the index uniformly, pick a uniform mask \(R\) independently,
 and answer twice using the same guess, once for \(R\) and once for
 \(R\oplus z\). These masks are independent under uniform \(z\).
@@ -431,116 +466,446 @@ the sum is correct with probability
 Even wrong guesses contribute a nonnegative advantage. A correct guess
 occurs with probability \(2^{-a}\). Averaging squares therefore gives an
 advantage of at least \(2^{1-a}\delta^2\). Save the first answer in one bit.
-Fix the guess and \(R\), apply the prediction bound on page~6, then average.
+Fix the guess and \(R\), apply the prediction bound in Sect.~\ref{sec:discussion}, then average.
 By (2),
 \[
  2^{1-a}\delta^2\le 2^{1-4B},\qquad
  |\delta|\le 2^{a/2-2B}\qquad(2T\le kn,\ s+1\le B).
 \]
 For \(r=\max(a,s+1)=o(n)\), choose \(d=\lfloor\log_2(n/r)/85\rfloor\),
-\(k=d-4\). Eventually \(k\ge1\) and the power of two \(n\) gives integer
+\(k=d-4\). Eventually \(k\ge1\) and \(n\) is a power of two so
 \(B=n/2^{81d}\ge r\,2^{4d}\). The bound tends to zero. A fixed positive
 advantage therefore requires \(T=\Omega(n\log(n/r))\).
 
-\subhead{Can more observations expose the rule?}
-Suppose a sensor reads each fresh seed within the budget of (1) and keeps
-only its final state, mask and unused bits. An analyst gets these summaries
-and the extra bits. Can the analyst tell whether the rule or fresh coin tosses
-produced those extra bits~\refn{6}?
+\subsection{A file that should compress}
+Draw an \(m\)-bit seed \(X\). Toss a fair coin to decide whether to append
+\(F(X)\) or \(b\) fresh fair bits. Every \(M=m+b\) bit file is possible.
+A lossless compressor can write \(X\), a match flag and, only on a mismatch,
+the actual tail. No codeword is a prefix of another. Average length is
+\[
+ m+1+\tfrac b2(1-2^{-b}).
+\]
+That saves about \(b/2\) bits. What can a compressor save with little memory?
+Streaming lower bounds often compare the output with empirical
+entropy~\cite{gag}. Here the compressor even knows the exact source.
 
-Even unlimited analysis of \(N\) independent records gains advantage at most
-\(N\varepsilon\), where \(\varepsilon=2^{-2(b+1)}\). Replace generated bits with fresh ones in one
-record at a time. With the other records fixed, the analyst's decision is
-just a test of one final state and the free bits. Each change costs at most
-\(\varepsilon\) by (1). Even with \(N=4^b\), a false positive rate of \(5\%\) permits at most \(30\%\) detection.
+\subsubsection{Bounded encoder, unlimited decoder.}
+Allow a lossless prefix encoder \(Km\) data reads, write-only output
+and \(b+1\) state bits. A transition may emit a string. The encoder cannot
+consult its output or its length for free. Even the encoder's entire state
+budget can be used for compression.
 
-\subhead{A smaller search for an optimal assignment}
-Pin any \(t\le2b+1\) of the \(m+b\) bits. A mismatch flag checks the pins
-in one scan. Uniform bits pass with probability \(2^{-t}>\varepsilon\),
-so some generated string fits. Now take a Boolean formula with at most
-\(2b+1\) clauses, each an OR of variables or their negations. Take an optimal assignment.
-For each clause it satisfies, pin one variable that makes it true. Every completion
-is still optimal. Searching just the \(2^m\) generated assignments thus
-suffices, a factor \(2^b\) fewer than exhaustive search. It is still exponential.
-Enough unit clauses can force a unique assignment outside this set.
-\par}
-{\fontsize{9.2}{11.1}\selectfont\setlength{\parskip}{2.5pt}
-\refitem{5}{A. Gál and P. B. Miltersen. \href{https://www.brics.dk/RS/03/44/BRICS-RS-03-44.pdf\#page=3}{The cell probe complexity of succinct data structures}. BRICS RS-03-44 (2003). The query here also limits working memory.}
-\refitem{6}{C. Dwork, M.~P. Kim, O. Reingold, G.~N. Rothblum and G. Yona.
-\href{https://proceedings.mlr.press/v167/dwork22a.html}{Beyond Bernoulli: Generating random outcomes that cannot be distinguished from nature}. \emph{PMLR} \textbf{167}, 342--380 (2022).}
-\par}
+For a file of length \(M\), let \(L_i\) count the bits emitted at step \(i\),
+with \(L=\sum_i L_i\). Pad to \(Km\) steps, counting any final output
+as one more step. For any fixed \(i\) and \(j\), a test for \(L_i\ge j\)
+simply stops at step \(i\) and accepts on the corresponding transitions.
+This uses the encoder's state alone. Its probability on the mixture differs
+from that on uniform files by at most \(\Delta/2\), because half the files
+are uniform. Summing over \(1\le j\le M+1\) and all steps gives
+\[
+ \E L\ge \sum_i \E_{\rm unif}\min(L_i,M+1)
+             -(Km+1)(M+1)\Delta/2 .
+\]
+The sum is at least \(\E_{\rm unif}\min(L,M+1)\). For integer lengths,
+\(\min(L,M+1)\ge M+1-2^{M-L}\), and Kraft's inequality~\cite{kraft}
+gives \(\E_{\rm unif}2^{M-L}\le1\). Hence
+\[
+ \E L\ge M-(Km+1)(M+1)\Delta/2 .
+\]
+Even one bit of average savings is eventually out of reach.
 
+\section{Which settings lead to the exit?}\label{sec:routes}
+A network has \(M=m+b\) switches. Each junction names a switch whose
+setting determines which of two paths to take. A switch keeps its setting,
+even if the route returns to it. What fraction of all configurations reaches
+a particular exit within \(Km\) steps?
 
-% 8. A measurement-dependent example and the limits of the theorem.
-\leaf{bell}{DISCUSSION\qquad HIDDEN VARIABLES}{A shared seed in a Bell test}{Can a shared cause imitate entanglement?}
-{\fontsize{11.15}{13.75}\selectfont\setlength{\parskip}{4pt}
-A Bell test asks whether correlations between separated measurements can be
-explained by local responses to a shared hidden state~\refn{7}. The answer
-depends on how the experimenters choose what to measure.
+Keep a route at the first exit it reaches. With at most \(2^{b+1}\) locations
+the current location fits in \(b+1\) bits. This is an adaptive branching
+program~\cite{1}. A free switch can be read on a dummy step.
 
-\term{The test}
-In the CHSH game~\refn{8}, Alice receives a random setting \(x\), Bob receives
-\(y\), and they reply with one bit apiece, \(A\) and \(B\), without communicating.
-Their answers should agree unless both settings are 1, when they must differ.
-They score if
+\subsection{One histogram answers every destination query}
+Run the network once for each of the \(2^m\) seeds using the settings
+\((X,F(X))\). Record the final locations. For any set of destinations \(U\),
+write \(c_U\) for its count in this histogram and \(C_U\) for the count over
+all \(2^M\) settings. By (1), with \(\varepsilon=2^{-2(b+1)}\),
+\[
+ \max_U\left|\frac{c_U}{2^m}-\frac{C_U}{2^M}\right|\le\varepsilon .
+\]
+Each event is a choice of accepting states. Thus the largest probability
+difference over events, the total variation distance, is small even if the
+analyst groups exits after seeing the histogram. For \(C_U/2^M\ge 2^{-b}\),
+\(2^b c_U\) estimates \(C_U\) to relative error at most \(2^{-b-2}\). Enumeration
+still takes exponential time but uses \(2^b\) times fewer walks.
+
+\subsubsection{If a route needs a witness.}
+Suppose each configuration has at most one valid \(\ell\)-bit certificate,
+and checking any fixed certificate fits (1). The number of valid certificates
+is then the acceptance bit. Summing (1) over the \(2^\ell\) certificates
+bounds the error in the acceptance rate by \(2^\ell\varepsilon\).
+With several witnesses this estimates the \emph{mean count}, which can exceed
+the acceptance rate. For related work on unique witnesses see~\cite{1}, \S4.
+
+\subsection{An exact guarantee for parity constraints}
+Call the set of all rows \((X,F(X))\) the graph of the generator. Suppose
+we prescribe the values of any \(n\) switches. Will the graph contain a
+row that meets every requirement? It does, even if each requirement
+specifies the parity of an arbitrary subset of switches. This stronger
+claim follows from the algebra alone and holds at small sizes too.
+
+\begin{proposition}\label{prop:affine}
+For \(n\ge1,\ m\ge9n,\ 1\le b\le n\), form the graph using four \(n\)-bit
+words. It meets every affine subspace of codimension at most \(n\) in
+\(\F^{m+b}\). Some subspace of codimension \(n+1\) misses it.
+\end{proposition}
+
+\begin{proof}
+Start with a consistent system of at most \(n\) independent parity
+equations. Row reduction gives \(p\) equations involving neither the mask
+nor the outputs, followed by \(t\) equations whose coefficient pairs on
+the mask and outputs are independent. Solve the first \(p\) equations.
+If \(t=0\), any completion by the rule works.
+
+Otherwise \(p<n\). Make \(u_2,v_1,v_2\) nonzero, changing each zero
+word separately along a nonzero vector in the kernel of its \(p\)-row
+coefficient matrix. Fix these words and the unused bits. At least
+\(2^{n-p}\) possible first words remain.
+
+Any nonempty combination of the last \(t\) equations has mask and
+output coefficients \((a,\lambda)\ne(0,0)\). Substituting the rule turns
+the mask coefficient into \(a+H\lambda\). If \(\lambda=0\), it cannot vanish.
+Otherwise it vanishes for at most one first word, since multiplication
+by \(u_2v_1v_2\lambda\) is injective and the product fits the mask.
+There are only \(2^t-1<2^{n-p}\) combinations. Some first word therefore
+leaves \(t\) independent equations on the mask. Solve them for \(z\).
+
+Conversely, setting all \(n\) bits of the first word to zero and requiring
+\(F_0=1\) is consistent in the ambient space and impossible on the graph.
+\qed
+\end{proof}
+
+In the terminology of finite geometry, this is an affine \(n\)-blocking
+set~\cite{block}. For individual switches the rows form a covering array
+of strength exactly \(n\)~\cite{cover}. The claim concerns the strength
+of this particular array. It gives no optimality result for its size.
+
+\subsubsection{An exact optimum.}
+Consider any formula of at most \(n\) clauses, each an OR of parity
+conditions. Ordinary literals are included. Take an assignment satisfying
+as many clauses as possible. Preserve one true condition per satisfied
+clause. The proposition gives a generated row meeting those conditions,
+hence an optimum. The \(n+1\) unit clauses at the end of the proof show
+that the limit is sharp. Finding the optimum by enumeration is still
+exponential.
+
+\subsection{What if the reader chooses which seeds to keep?}
+Let a reader within (1) keep a uniform seed with probability \(p>0\),
+deciding before it sees the extra bits. For any \(b\)-bit value \(t\), expand
+the indicator of \(F(X)=t\) as in Sect.~\ref{sec:guide} and apply (2) to the keep decision.
+\[
+ \left|2^b\Pr[F(X)=t\mid\text{kept}]-1\right|
+ \le \frac{(2^b-1)2^{1-4B}}p .
+\]
+For \(p\ge2^{-2b}\) the relative error is below \(2^{-b-3}\), since \(B\ge b+1\).
+This extracts randomness from sources selected by limited tests~\cite{extract}.
+A reader able to compute \(F_0\) could keep just the seeds for which it is zero.
+
+\section{Which feed is following the rule?}\label{sec:records}
+One of a hundred feeds appends \(F(X)\) to every seed. The rest append
+fresh fair bits. Every request gets a new independent uniform seed. An
+analyst can switch feeds after each reply, as in active anomaly detection~\cite{cohen}.
+How many requests would let the analyst find the exceptional feed?
+
+The answer depends on what the analyst gets to keep. With the raw seeds,
+one request per feed is enough to reduce the chance of an error to at most
+\(99\cdot 2^{-b}\). Recompute the extra bits and look for a match. Only an
+accidental match on another feed could cause confusion.
+
+\subsection{When a sensor processes each new record}
+Before each request the analyst picks a reader within (1). The reader
+returns its final state, mask, unused seed bits and the proposed extra bits.
+The analyst may keep and process all these replies without limit. The raw
+data words cannot be reopened.
+
+For one feed, replacing \(N\) generated tails with fair ones changes any
+decision probability by at most \(N\Delta\), where \(\Delta=(2^b-1)2^{1-4B}<2^{-3b-3}\).
+Replace records in order~\cite{6,dwork}. Given the past, the probability of
+the eventual decision is a randomized test of this record's reply.
+The mask, unused bits and proposed tail are free, so any choice of final
+states is a valid test. By Sect.~\ref{sec:guide} each replacement costs
+at most \(\Delta\). Even with \(N=2\cdot8^b\), a test that falsely flags fair data \(5\%\) of the time
+detects the rule at most \(30\%\) of the time.
+
+\subsubsection{Searching many feeds.}
+Suppose the exceptional feed \(J\) is uniform among \(L\) feeds. Compare
+the chance of naming \(j\) when \(J=j\) with that chance when every feed
+is fair. Replace replies from the start, so the past at each replacement
+has the all-fair distribution. Only requests to \(j\) cost anything.
+Write \(N_j\) for their count and use subscript 0 for the all-fair case.
+For a budget of \(N\) requests and final choice \(\widehat J\),
+\[
+ \Pr_j[\widehat J=j]\le \Pr_0[\widehat J=j]+\Delta\E_0 N_j,
+ \qquad
+ \Pr[\widehat J=J]\le\frac{1+\Delta N}{L}.
+\]
+The second bound sums the first over \(j\) and divides by \(L\).
+Among a hundred feeds, \(90\%\) success requires at least \(89/\Delta>712\cdot8^b\)
+requests. This lower bound allows the analyst to change sensors on every round.
+
+\subsection{When every question concerns the same record}
+Reusing one seed needs a different argument. Suppose a procedure produces a
+record \(a\) of at most \(b\) bits, padded to fixed length. For each proposed
+record there must be a test within (1) for whether the procedure produces it.
+Fix any independent coins first. The test can use the free mask, unused
+bits and candidate tail.
+An analyst sees the record and those free bits. To check any event in this
+view, fix \(a\), reject if the free bits with \(a\) fall outside the event,
+and check the record. Sum over the disjoint records. Replacing the tail
+by fresh bits changes the probability of \emph{any} event by at most
+\(\tau=2^b\Delta<2^{-2b-3}\). Even unlimited analysis of the view obeys this bound.
+
+For example, an analyst can choose up to \(b\) one-bit questions from
+earlier answers. Each question starts a new reader with \(b\) state bits.
+For a proposed answer record, the questions are known. Run their readers
+in order, using one extra bit to flag a mismatch. This works provided the
+sum of the readers' fixed or padded lengths is at most \(Km\) on every
+branch.
+
+\subsubsection{An example from storage.}
+Consider storage with limited disclosures~\cite{leak}.
+Encode an independent, uniform \(b\)-bit message \(w\) as \((X,F(X)\oplus w)\). The analyst gets the encoded tail and the permitted disclosures only.
+For each fixed \(w\), a test can replace its free tail \(s\) by \(s\oplus w\). With a fresh tail
+the view is independent of \(w\), so a guess from the actual view succeeds
+with probability at most \(2^{-b}+\tau\). An unrestricted reader recovers
+\(w\) exactly. This example requires a fresh seed per message.
+
+\section{What is it worth to know the seed?}\label{sec:stop}
+A pot starts with one dollar. Each head doubles its value. The first tail
+empties the pot. You can cash out before any toss, including the first, and
+after \(b\) heads you collect automatically. With independent fair tosses
+each decision to wait preserves the current expected value. Backward
+induction gives every stopping rule the same expected payout of one dollar.
+
+Use the last \(b\) bits of the mask as a pad \(R\) and set the tosses to
+\[
+ Q=R\oplus F(X).
+\]
+The largest mask index used by the rule is at most \(4n+b-5\), since
+\(\deg H\le4n-4\). The pad begins at \(5n-b\) and \(2b\le n\) for the
+parameters of Sect.~\ref{sec:guide}. The pad is therefore independent
+of \(F(X)\). The tosses are independent fair bits even though the seed
+determines every one of them.
+
+\subsubsection{With unrestricted access to the seed.}
+Compute the number \(L\) of initial heads and take \(2^L\) dollars.
+This is the classical comparison with a player who can see the
+future~\cite{dubins,hill}. Since \(\Pr[L\ge j]=2^{-j}\),
+\[
+ \E 2^L=1+\sum_{j=1}^b2^{j-1}\Pr[L\ge j]=1+b/2 .
+\]
+
+\subsubsection{With a limited reader.}
+Let \(J\) be the time the player would stop if every toss were heads.
+Assume the player's preparation and this simulation together use at most
+\(Km\) data reads and \(b+1\) bits of state, with \(J\) given by the final
+state. The player sees the seed and past tosses. Only the test below
+sees the proposed tail \(s\).
+
+The actual payout is \(W=2^J\ind[L\ge J]\). Given \(R\) and \(s\), the
+test can determine \(L\) from \(R\oplus s\). It simulates the player and
+accepts with probability \(W/2^b\), using independent coins. With a
+fresh tail \(U\), the tosses \(R\oplus U\) are independent of the whole
+seed. The expected payout is then one dollar. Equation (1) gives
+\[
+ \left|\E W-1\right|\le 2^b\,2^{-2(b+1)}=2^{-b-2}.
+\]
+The same seed that gives an unrestricted player an extra \(b/2\) dollars
+in expectation is worth at most \(2^{-b-2}\) extra dollars to this reader.
+
+\section{Can a shared cause imitate entanglement?}\label{sec:bell}
+A Bell test asks whether correlations between separated measurements admit
+a local explanation using a shared hidden state~\cite{7}. In the CHSH
+game~\cite{8,cleve}, Alice receives a setting \(x\), Bob receives \(y\),
+and each replies with one bit, \(A\) and \(B\), without communicating. Their
+answers should agree unless both settings are 1. They score if
 \[
  A\oplus B=xy .
 \]
-With four equally likely setting pairs independent of the devices, classical
-players score at most \(3/4\). For any fixed local plan, adding all four
-requirements modulo two gives \(0=1\). Measuring an entangled pair can give
-success probability \(p=(2+\sqrt2)/4\) for each pair~\refn{9}.
+For four equally likely setting pairs independent of the devices, classical
+players score at most \(3/4\). Fix their local plans. Adding all four
+requirements modulo two gives \(0=1\). Measuring an entangled pair can
+give success probability \(p=(2+\sqrt2)/4\) for every setting pair~\cite{cleve}.
 
-\subhead{If the same seed determines the questions}
-Let a shared hidden state \(\Lambda\) contain the seed \(X\), three fair bits
-\(r,s,t\) and a bit \(e\) with \(\Pr[e=1]=1-p\), all mutually independent.
-For \(b\ge2\) set
+\subsection{Questions that look fair but are fixed by the seed}
+Use the first \(q=2T\le b\) bits of \(Q\) from Sect.~\ref{sec:stop} as the
+setting pairs for \(T\) trials. Thus all settings are independent fair bits,
+yet the seed determines every one.
+
+Let both devices share \(X\). This violates measurement independence~\cite{10}.
+A common past fixing the questions and responses is allowed in
+superdeterministic models~\cite{brans,11}. Predicting algorithmic
+settings from previous trials is another known possibility~\cite{bendersky}.
+Here the devices know the rule and seed from the outset.
+
+\subsubsection{If the devices have enough resources.}
+Alice computes Bob's setting \(\widehat y\) from \(X\). In each trial the
+devices also share a fair bit \(t\) and a bit \(e\) with \(\Pr[e=1]=1-p\),
+independently of each other, the seed and all other trials. Set
 \[
- x=r\oplus F_0(X),\qquad y=s\oplus F_1(X).
+ A=t\oplus x\widehat y\oplus e,\qquad B=t .
 \]
-The four pairs are equally likely, yet \(\Lambda\) fixes both settings.
-This violates \emph{measurement independence}~\refn{10}. In a
-superdeterministic account, the same past can determine both the
-measurement settings and the responses~\refn{11}.
+They score exactly when \(e=0\). The bit \(t\) splits that probability evenly
+between the two winning answer pairs and similarly for losses. This
+reproduces the symmetric quantum strategy's full conditional distribution
+in this experiment. It gives no evidence that nature uses this mechanism.
 
-If Alice computes \(\widehat y=s\oplus F_1(X)\), she knows Bob's setting
-without receiving it. Have her return \(A=t\oplus x\widehat y\oplus e\)
-and Bob return \(B=t\). They score exactly when \(e=0\). The fair bit \(t\)
-splits each outcome evenly between the two possible answer pairs. This
-reproduces the entire conditional distribution of the symmetric quantum
-strategy for this one test. It supplies no evidence that nature uses this mechanism.
+\subsection{If the devices have to read the seed on a budget}
+The classical devices receive \(X\), independent shared or private coins
+and their own settings as each trial begins. They have no direct access
+to the proposed tail. Allow exchanges between trials. Fix the coins
+and define the strategies even on unexpected settings.
 
-\term{What the generator adds}
-How much of this dependence can limited devices exploit?
-Use the same local rules \(A(x,\Lambda)\), \(B(y,\Lambda)\) for every setting.
-Assume a single program can simulate both devices, including any preparation
-from \(X\), and check the score using \(Km\) data reads and \(b+1\) state bits in total. Given a candidate suffix, use its
-first two bits in the setting equations. For fresh bits the settings are
-independent of \(\Lambda\). Fix \(r,s,t,e\), apply (1) to the score and average.
-Then
+For every setting sequence and every proposed \(q\)-bit answer record,
+assume that a single program can check the replies for every seed.
+The whole check, including preparation from \(X\), must fit \(Km\) data
+reads and \(b+1\) state bits. This must hold for every fixing of the coins.
+Supplying a precomputed schedule to the devices for free would bypass this condition.
+
+Replace the generated tail by independent coins. Now the settings are fair
+even given the hidden state and the past. Each conditional chance of scoring
+is at most \(3/4\), so the count \(W\) of wins is dominated by a binomial
+variable~\cite{bier,elk}. Couple each trial to a fresh uniform number,
+using the conditional chance and \(3/4\) as the two thresholds.
+
+The questions are a function of the free bits in Sect.~\ref{sec:records}. Hence \emph{any}
+event in the entire question-and-answer record changes probability by at
+most \(\tau\). In particular,
 \[
- \Pr[\text{score with generated settings}]\le\tfrac34+2^{-2(b+1)}.
+ \Pr[W\ge h]\le \Pr[\mathrm{Bin}(T,3/4)\ge h]+\tau,\qquad
+ \tau<2^{-2b-3}.
 \]
-The settings are fixed, yet the devices can hardly exploit that fact.
-Giving Alice a precomputed \(y\) for free would bypass the read limit.
+For \(1{,}000\) trials and \(825\) wins or more, the binomial term is below
+\(8.13\cdot10^{-9}\). With independent optimal entangled pairs the chance
+is over \(99.4\%\). These are model calculations. The seed length required
+by this proof is far beyond practical hardware.
 
-\term{What smaller constants could change}
-A much smaller threshold and a better output rate could make this a
-test of whether a small device notices a planted dependency. The rule
-creates no fresh entropy. Its output still contains the \(m\)-bit seed, so
-recomputation distinguishes it with advantage \(1-2^{-b}\). This gives no
-general way to compromise a system or convert arbitrary data into random bits.
-\par}
-\subhead{Sources for the Bell test}
-{\fontsize{9.2}{11.1}\selectfont\setlength{\parskip}{2pt}
-\refitem{7}{J.~S. Bell. \href{https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195}{On the Einstein Podolsky Rosen paradox}. \emph{Physics} \textbf{1}, 195--200 (1964).}
-\refitem{8}{J.~F. Clauser, M.~A. Horne, A. Shimony and R.~A. Holt.
-\href{https://doi.org/10.1103/PhysRevLett.23.880}{Proposed experiment to test local hidden-variable theories}. \emph{Phys. Rev. Lett.} \textbf{23}, 880--884 (1969).}
-\refitem{9}{IBM Quantum Learning. \href{https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game}{The CHSH game}. \emph{Basics of quantum information}.}
-\refitem{10}{M.~J.~W. Hall. \href{https://doi.org/10.1103/PhysRevLett.105.250404}{Local deterministic model of singlet state correlations based on relaxing measurement independence}. \emph{Phys. Rev. Lett.} \textbf{105}, 250404 (2010). \href{https://doi.org/10.1103/PhysRevLett.116.219902}{Erratum}, \textbf{116}, 219902 (2016).}
-\refitem{11}{S. Hossenfelder and T. Palmer. \href{https://doi.org/10.3389/fphy.2020.00139}{Rethinking superdeterminism}. \emph{Front. Phys.} \textbf{8}, 139 (2020).}
-\par}
+\section{What the limits mean}\label{sec:limits}
+The extra bits contain no new randomness once the seed is known.
+An unrestricted reader can recompute them and accept exactly on a
+match. Its advantage is \(1-2^{-b}\). For the very same pair of
+distributions, the advantage under the limits of Theorem~\ref{thm:binary}
+is at most \(2^{-2(b+1)}\). The difference comes entirely from the cost
+of using the information in the seed.
 
-\vspace{1pt}
-{\color{ash}\hrule height .4pt}\vspace{4pt}
-{\meta\hyperlink{guide}{\textbf{Verification and index}}\hfill\href{https://github.com/mingusb/imitating-randomness}{github.com/mingusb/imitating-randomness}\par}
+This also explains why the certificate in Sect.~\ref{sec:discussion}
+helps. The certificate exposes intermediate products that the reader
+can verify in a small working space. Polynomial time already suffices to compute the products directly.
+Reducing the sufficient
+seed length alone would give no guarantee against a reader with enough
+resources to multiply the four polynomials.
+\begin{credits}
+\subsubsection{Funding.} This work received no external funding.
+\subsubsection{\discintname} The author declares no competing interests.
+\end{credits}
+
+\pdfbookmark[1]{References}{sources}
+\begin{thebibliography}{99}
+\bibitem{almss}
+Arora, S., Lund, C., Motwani, R., Sudan, M., Szegedy, M.: \href{https://doi.org/10.1145/278298.278306}{Proof verification and the hardness of approximation problems}. \emph{J. ACM} \textbf{45}, 501--555 (1998), \href{https://people.seas.harvard.edu/~madhusudan/papers/1992/almss-journ.pdf\#page=17}{Proposition~28}.
+
+\bibitem{2}
+Babai, L., Nisan, N., Szegedy, M.: \href{https://doi.org/10.1016/0022-0000(92)90047-M}{Multiparty protocols, pseudorandom generators for logspace, and time-space trade-offs}. \emph{J. Comput. Syst. Sci.} \textbf{45}, 204--232 (1992).
+
+\bibitem{bjs}
+Beame, P., Jayram, T.~S., Saks, M.: \href{https://homes.cs.washington.edu/~beame/papers/branch.pdf\#page=13}{Time--space tradeoffs for branching programs}. \emph{J. Comput. Syst. Sci.} \textbf{63}, 542--572 (2001), Lemmas~10--11 and Theorem~15.
+
+\bibitem{7}
+Bell, J.~S.: \href{https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195}{On the Einstein Podolsky Rosen paradox}. \emph{Physics} \textbf{1}, 195--200 (1964).
+
+\bibitem{bendersky}
+Bendersky, A., de la Torre, G., Senno, G., Figueira, S., Acín, A.: \href{https://doi.org/10.1103/PhysRevLett.116.230402}{Algorithmic pseudorandomness in quantum setups}. \emph{Phys. Rev. Lett.} \textbf{116}, 230402 (2016), \href{https://arxiv.org/pdf/1407.0604\#page=3}{preprint, \S II}.
+
+\bibitem{bier}
+Bierhorst, P.: \href{https://doi.org/10.1007/s10701-014-9811-3}{A rigorous analysis of the Clauser--Horne--Shimony--Holt inequality experiment when trials need not be independent}. \emph{Found. Phys.} \textbf{44}, 736--761 (2014).
+
+\bibitem{block}
+Bishnoi, A., D'haeseleer, J., Gijswijt, D., Potukuchi, A.: \href{https://doi.org/10.1112/jlms.12938}{Blocking sets, minimal codes and trifferent codes}. \emph{J. Lond. Math. Soc.} \textbf{109}, e12938 (2024), \S1.
+
+\bibitem{blr}
+Blum, M., Luby, M., Rubinfeld, R.: \href{https://doi.org/10.1016/0022-0000(93)90044-W}{Self-testing/correcting with applications to numerical problems}. \emph{J. Comput. Syst. Sci.} \textbf{47}, 549--595 (1993).
+
+\bibitem{1}
+Bogdanov, A., Papakonstantinou, P. A., Wan, A.: \href{https://doi.org/10.1007/978-3-642-32512-0_38}{Pseudorandomness for linear length branching programs and stack machines}. \emph{APPROX/RANDOM}, LNCS \textbf{7408}, 447--458 (2012). \href{https://www.cs.columbia.edu/~atw12/papers/linearlength14.pdf\#page=4}{Full version, \S\S1.2, 4.}
+
+\bibitem{con}
+Boucheron, S., Lugosi, G., Bousquet, O.: \href{https://doi.org/10.1007/978-3-540-28650-9_9}{Concentration inequalities}. \emph{Advanced Lectures on Machine Learning}, LNCS \textbf{3176} (2004), pp.~219--220, Theorems~3--4 and the Efron--Stein inequality.
+
+\bibitem{brans}
+Brans, C.~H.: \href{https://doi.org/10.1007/BF00670750}{Bell's theorem does not eliminate fully causal hidden variables}. \emph{Int. J. Theor. Phys.} \textbf{27}, 219--226 (1988).
+
+\bibitem{toom}
+Brent, R.~P., Gaudry, P., Thomé, E., Zimmermann, P.: \href{https://maths-people.anu.edu.au/~brent/pd/rpb232-ANTS.pdf\#page=5}{Faster multiplication in \(\mathrm{GF}(2)[x]\)}. \emph{ANTS VIII}, LNCS \textbf{5011}, 153--166 (2008), \S2.1.
+
+\bibitem{8}
+Clauser, J.~F., Horne, M.~A., Shimony, A., Holt, R.~A.: \href{https://doi.org/10.1103/PhysRevLett.23.880}{Proposed experiment to test local hidden-variable theories}. \emph{Phys. Rev. Lett.} \textbf{23}, 880--884 (1969).
+
+\bibitem{cleve}
+Cleve, R., Høyer, P., Toner, B., Watrous, J.: \href{https://arxiv.org/pdf/quant-ph/0404076\#page=5}{Consequences and limits of nonlocal strategies}. \emph{CCC} (2004), \S3.1.
+
+\bibitem{cohen}
+Cohen, K., Zhao, Q.: \href{https://arxiv.org/pdf/1403.1023\#page=6}{Active hypothesis testing for anomaly detection}. \emph{IEEE Trans. Inf. Theory} \textbf{61}, 1432--1450 (2015), preprint, \S II.
+
+\bibitem{4}
+Cook, S.: \href{https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf\#page=2}{The P versus NP problem}, \S1. Clay Mathematics Institute.
+
+\bibitem{leak}
+Davì, F., Dziembowski, S., Venturi, D.: \href{https://doi.org/10.1007/978-3-642-15317-4_9}{Leakage-resilient storage}. \emph{SCN}, 121--137 (2010), \S2.
+
+\bibitem{dubins}
+Dubins, L.~E., Pitman, J.: \href{https://doi.org/10.1007/BF00538887}{A maximal inequality for skew fields}. \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{52}, 219--227 (1980), Theorem~2.
+
+\bibitem{6}
+Dwork, C., Kim, M.~P., Reingold, O., Rothblum, G.~N., Yona, G.: \href{https://proceedings.mlr.press/v167/dwork22a/dwork22a.pdf\#page=16}{Beyond Bernoulli: Generating random outcomes that cannot be distinguished from nature}. \emph{PMLR} \textbf{167}, 342--380 (2022), PDF p.~16.
+
+\bibitem{dwork}
+Dwork, C., Kim, M.~P., Reingold, O., Rothblum, G.~N., Yona, G.: \href{https://arxiv.org/pdf/2011.13426\#page=24}{Outcome indistinguishability}. \emph{STOC}, 1095--1108 (2021), preprint, Proposition~2.8.
+
+\bibitem{elk}
+Elkouss, D., Wehner, S.: \href{https://doi.org/10.1038/npjqi.2016.26}{(Nearly) optimal \(P\) values for all Bell inequalities}. \emph{npj Quantum Inf.} \textbf{2}, 16026 (2016), Eqs.~(16)--(18).
+
+\bibitem{3}
+The Formal Papers Authors: \href{https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819}{\emph{Formal Papers: A Shared Lean 4 Library and Formalized Paper Corpus}} (2026). PaperLib revision \texttt{6fbdced1be1c}, Lean 4.36.0.
+
+\bibitem{gag}
+Gagie, T.: \href{https://arxiv.org/pdf/0711.3338\#page=6}{Bounds for compression in streaming models}. arXiv:0711.3338v2 (2008), Theorem~4.2.
+
+\bibitem{5}
+Gál, A., Miltersen, P. B.: \href{https://www.brics.dk/RS/03/44/BRICS-RS-03-44.pdf\#page=6}{The cell probe complexity of succinct data structures}. BRICS RS-03-44 (2003), \S1, pp.~4--5.
+
+\bibitem{kraft}
+Gallager, R.~G.: \href{https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/5fd6b5c839a76dd0c52d8480c3dad224_book_2.pdf\#page=8}{Coding for discrete sources}. MIT OpenCourseWare 6.450 (2006), Theorem~2.3.1.
+
+\bibitem{10}
+Hall, M.~J.~W.: \href{https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.105.250404}{Local deterministic model of singlet state correlations based on relaxing measurement independence}. \emph{Phys. Rev. Lett.} \textbf{105}, 250404 (2010). Erratum, \textbf{116}, 219902 (2016).
+
+\bibitem{hill}
+Hill, T.~P., Kertz, R.~P.: \href{https://doi.org/10.1090/S0002-9947-1983-0697070-7}{Stop rule inequalities for uniformly bounded sequences of random variables}. \emph{Trans. Amer. Math. Soc.} \textbf{278}, 197--207 (1983), Proposition~3.3.
+
+\bibitem{11}
+Hossenfelder, S., Palmer, T.: \href{https://doi.org/10.3389/fphy.2020.00139}{Rethinking superdeterminism}. \emph{Front. Phys.} \textbf{8}, 139 (2020).
+
+\bibitem{cover}
+Kuhn, D.~R., Kacker, R.~N., Lei, Y.: \href{https://doi.org/10.6028/NIST.IR.7878}{Combinatorial coverage measurement}. NISTIR 7878 (2012).
+
+\bibitem{extract}
+Li, F., Zuckerman, D.: \href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol145-approx-random2019/LIPIcs.APPROX-RANDOM.2019.72/LIPIcs.APPROX-RANDOM.2019.72.pdf\#page=15}{Improved extractors for recognizable and algebraic sources}. \emph{APPROX/RANDOM}, LIPIcs \textbf{145}, 72 (2019), \S6, Definition~38 and Lemma~39.
+
+\bibitem{four}
+O'Donnell, R.: \href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf\#page=19}{\emph{Analysis of Boolean Functions}}, chap.~1. Cambridge University Press (2014).
+
+\bibitem{raz}
+Raz, R.: \href{https://doi.org/10.1007/PL00001602}{The BNS--Chung criterion for multi-party communication complexity}. \emph{Comput. Complexity} \textbf{9}, 113--122 (2000), \S3.
+
+\bibitem{review}
+Sutherland, A.: \href{https://math.mit.edu/~drew/shortgrh/}{Verification files for the shorter Lean proof of RH and of GRH for Dirichlet L-functions}. MIT (2026). Replays and statement comparisons.
+\end{thebibliography}

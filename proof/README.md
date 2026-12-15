@@ -39,7 +39,7 @@ The log includes `sorry` warnings from the temporary reference module. Its only 
 
 [The axiom audit](verification/audit.json) reports only `propext`, `Classical.choice` and `Quot.sound` for each theorem. The [PaperLib inventory](verification/paperlib.tsv) counts 43 distinct directly referenced declarations across eight modules. The count includes definitions and constructors. The [full library inventory](verification/library.tsv) lists direct references to all the libraries. Traversal follows local declarations and stops at each library boundary.
 
-Equation (1) is the normalized form of the integer inequality. The denominator is $2^{m+b}$. The conversion to a requested output length, independent random coins and the discussion on pages 6–8 are mathematical deductions in the text. The kernel checks cover the four statements listed above.
+Equation (1) is the normalized form of the integer inequality. The denominator is $2^{m+b}$. The slightly sharper error estimate in Section 5, the conversion to a requested output length, independent random coins and the applications in Sections 7–13 are mathematical deductions in the text. The kernel checks cover the four statements listed above.
 
 The [source digest](verification/source.sha256) and the repository checksums identify this version. Retain a trusted copy of the checksums separately when comparing revisions.
 
