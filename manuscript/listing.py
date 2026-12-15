@@ -98,7 +98,7 @@ def generate(stage):
     return spans
 
 
-def validate(doc, src_file, spans, text_pages):
+def validate(doc, src_file, spans, text_pages, index_page):
     """Compare non-space text and every printed line number against the source."""
     source = src_file.read_text(encoding="utf-8").splitlines()
     if len(doc)!=text_pages+len(spans):
@@ -111,7 +111,7 @@ def validate(doc, src_file, spans, text_pages):
         assert first == previous+1
         previous = last
         links = page.get_links()
-        assert any(x.get('page') == text_pages-1 for x in links), page.number
+        assert any(x.get('page') == index_page-1 for x in links), page.number
         rows = defaultdict(list)
         printed = {}
         assert page.get_label()==f'A{offset+1}'

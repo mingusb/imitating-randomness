@@ -316,6 +316,8 @@ Mathlib.Algebra.Order.Ring.Unbundled.Basic	theorem	mul_nonneg_of_nonpos_of_nonpo
 Mathlib.Algebra.Order.Ring.Unbundled.Basic	theorem	sq_nonneg
 Mathlib.Algebra.Order.Ring.Unbundled.Rat	def	Rat.instPartialOrder
 Mathlib.Algebra.Order.Star.Basic	theorem	Nat.instStarOrderedRing
+Mathlib.Algebra.Order.Star.Basic	theorem	StarOrderedRing.toExistsAddOfLE
+Mathlib.Algebra.Order.Star.Real	theorem	Real.instStarOrderedRing
 Mathlib.Algebra.Order.Sub.Defs	theorem	add_tsub_cancel_right
 Mathlib.Algebra.Order.SuccPred	theorem	Order.lt_two_iff._simp_1
 Mathlib.Algebra.Order.ZeroLEOne	theorem	Nat.instZeroLEOneClass
@@ -455,6 +457,7 @@ Mathlib.Basic.Real.Basic	theorem	Real.instIsOrderedRing
 Mathlib.Basic.Real.Basic	theorem	Real.instIsStrictOrderedRing
 Mathlib.Basic.Real.Basic	theorem	Real.instNontrivial
 Mathlib.Basic.Real.Basic	theorem	Real.instZeroLEOneClass
+Mathlib.Basic.Real.Star	def	instStarRingReal
 Mathlib.Basic.SetLike.Basic	def	SetLike.instMembership
 Mathlib.Combinatorics.Enumerative.DoubleCounting	def	Finset.bipartiteAbove
 Mathlib.Combinatorics.Enumerative.DoubleCounting	def	Finset.bipartiteBelow

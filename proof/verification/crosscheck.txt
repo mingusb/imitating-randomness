@@ -1,0 +1,48 @@
+lean4lean d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436
+con-ron 3f22699b8fd370f97fa9a784f7df7c5decf8e100
+con-leche 5dc36dc15b7bee891a02406b78a8ac816a47baad
+Matched 13 pinned dependency revisions and tracked files.
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Fresh compilation without the project's build directory or challenge.
+Replay of the sole solution module
+leanchecker BinaryStretch
+PASS
+lean4lean BinaryStretch
+checked 348 declarations
+PASS
+'Extension.binary_stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Standard.paper_stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Standard.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Standard.at_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+All 12 axiom declarations in the imported environment come from Init.
+BinaryStretch export    121881125 bytes    SHA256 6d39cc8ee58169075f48cca09f134bfc1dbd85efc09c41a61090ed30ea066d12
+Exporting the Lake build for a byte comparison on this same host.
+BinaryStretch export    121881125 bytes    SHA256 6d39cc8ee58169075f48cca09f134bfc1dbd85efc09c41a61090ed30ea066d12
+The two solution exports have the same SHA-256 digest.
+The next four warnings refer to the statement-only challenge.
+Benchmark.lean:2:8: warning: declaration uses `sorry`
+Benchmark.lean:4:8: warning: declaration uses `sorry`
+Benchmark.lean:6:8: warning: declaration uses `sorry`
+Benchmark.lean:8:8: warning: declaration uses `sorry`
+Benchmark export    8102279 bytes    SHA256 f28a7965ff64535d86782aa168b054392921f1d65093079294193cabf1142d23
+con-ron --verified --compare
+con-ron: accepted 2397 declarations, 4 axioms justified by the solution /solution.ndjson (22417 declarations accepted) (--verified)
+con-ron: theorem Extension.binary_stretch justified by the solution
+con-ron: theorem Standard.paper_stretch justified by the solution
+con-ron: theorem Standard.equivalence justified by the solution
+con-ron: theorem Standard.at_length justified by the solution
+con-leche --verified --compare
+con-leche: stats: phases: parse 2.4s (index 0.0s), check 11.5s
+con-leche: stats: check pool: 11.535s wall, 3 workers, 22418 records, busy 34.295s (99.1%); tail 0.112s after the last start, 3 busy then, 0.107s worker-time in it (31.8%)
+con-leche: stats: slowest checks: 0.172s theorem IsBoundedBilinearMap.hasStrictFDerivAt (#20054); 0.131s theorem _private.Mathlib.Algebra.Order.Group.MinMax.0.max_sub_max_le_max._proof_1_1 (#8209); 0.131s theorem Standard.risk_bound (#21335); 0.131s theorem _private.Mathlib.Analysis.Complex.Trigonometric.0.Complex.sin_bound._proof_1_4 (#21927); 0.128s theorem _private.Mathlib.Algebra.Order.Field.Basic.0.mul_self_inj_of_nonneg._proof_1_1 (#16850)
+con-leche: stats: peak RSS 0.24 GiB
+con-leche: stats: phases: parse 14.1s (index 0.0s), check 0.6s
+con-leche: stats: check pool: 0.650s wall, 3 workers, 2398 records, busy 1.562s (80.0%); tail 0.191s after the last start, 3 busy then, 0.191s worker-time in it (33.2%)
+con-leche: stats: slowest checks: 0.191s def Nat.xor (#2393); 0.094s def Nat.lor (#510); 0.067s def Nat.land (#365); 0.045s def Nat.mod (#238); 0.040s def Nat.div (#155)
+con-leche: stats: peak RSS 0.24 GiB
+con-leche: accepted 2397 declarations, 4 axioms justified by the solution /solution.ndjson (22417 declarations accepted) (--verified)
+con-leche: theorem Extension.binary_stretch justified by the solution
+con-leche: theorem Standard.paper_stretch justified by the solution
+con-leche: theorem Standard.equivalence justified by the solution
+con-leche: theorem Standard.at_length justified by the solution
+PASS    Both comparison tools justified all four statements.

@@ -1,33 +1,33 @@
-module
-public import CslibFrontier.Computability.Communication.NOF.Cube
-public import CslibFrontier.Computability.DecisionTree.Fourier
-public import CslibFrontier.Foundations.Algebra.FiniteMagnitude
-public import CslibFrontier.Foundations.Analysis.SpecialFunctions.ExpBounds
-public import CslibFrontier.Foundations.BooleanAnalysis.Concentration
-public import CslibFrontier.Foundations.Data.BitString.AgreeExpect
-public import CslibFrontier.Foundations.Data.BitString.BitVec
-public import CslibFrontier.Foundations.Data.BitString.WeightInterval
-public import CslibFrontier.Foundations.Data.Finset.ExpectPi
-public import CslibFrontier.Foundations.Data.Finset.ExpectResample
-public import CslibFrontier.Foundations.Data.List.Blocks
-public import CslibFrontier.Foundations.Probability.CoordinateExpectation
-public import CslibFrontier.Foundations.Probability.EfronStein
-public import CslibFrontier.Probability.PMF.Event
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import Mathlib.Data.FinEnum
-public import PaperLib.Combinatorics.Enumerative.BinomialAsymptotics
-public import PaperLib.Combinatorics.SetFamily.PoissonChernoff
-public import PaperLib.Computability.Circuit.LayeredBranchingProgram
-public import PaperLib.Computability.CommunicationComplexity.BooleanFourier
-public import PaperLib.Computability.QueryComplexity.CellProbe
-public import PaperLib.Computability.QueryComplexity.PromiseAdversary
-public import PaperLib.Data.Finset.LexRanking
-public import PaperLib.InformationTheory.Coding.SpherePacking
-public import PaperLib.Probability.Concentration.BernoulliBernstein
+import CslibFrontier.Computability.Communication.NOF.Cube
+import CslibFrontier.Computability.DecisionTree.Fourier
+import CslibFrontier.Foundations.Algebra.FiniteMagnitude
+import CslibFrontier.Foundations.Analysis.SpecialFunctions.ExpBounds
+import CslibFrontier.Foundations.BooleanAnalysis.Concentration
+import CslibFrontier.Foundations.Data.BitString.AgreeExpect
+import CslibFrontier.Foundations.Data.BitString.BitVec
+import CslibFrontier.Foundations.Data.BitString.WeightInterval
+import CslibFrontier.Foundations.Data.Finset.ExpectPi
+import CslibFrontier.Foundations.Data.Finset.ExpectResample
+import CslibFrontier.Foundations.Data.List.Blocks
+import CslibFrontier.Foundations.Probability.CoordinateExpectation
+import CslibFrontier.Foundations.Probability.EfronStein
+import CslibFrontier.Probability.PMF.Event
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.FinEnum
+import PaperLib.Combinatorics.Enumerative.BinomialAsymptotics
+import PaperLib.Combinatorics.SetFamily.PoissonChernoff
+import PaperLib.Computability.Circuit.LayeredBranchingProgram
+import PaperLib.Computability.CommunicationComplexity.BooleanFourier
+import PaperLib.Computability.QueryComplexity.CellProbe
+import PaperLib.Computability.QueryComplexity.PromiseAdversary
+import PaperLib.Data.Finset.LexRanking
+import PaperLib.InformationTheory.Coding.SpherePacking
+import PaperLib.Probability.Concentration.BernoulliBernstein
 
-@[expose] public section
-
+-- Use the same arithmetic instances as the original test with just Init imported.
+section
+attribute [local instance 2000] instPowNat Zero.ofOfNat0
 /-! The test for a systematic binary generator. It uses only the Lean
     prelude. All bit positions are numbered from the low end. -/
 namespace Challenge
@@ -107,6 +107,7 @@ def BinaryStretch : Prop :=
         2^(2*(b+1)) * (difference (K*m) P).natAbs ≤ 2^(m+b)
 
 end Challenge
+end
 
 section
 /-! Independent formulation with the decision branching programs in PaperLib.
@@ -1176,5 +1177,4 @@ end Standard
 theorem Extension.binary_stretch : Challenge.BinaryStretch :=
   Standard.original_test Standard.paper_stretch
 
-end
 end

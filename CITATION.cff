@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the white paper when referring to this result."
-title: "Imitating randomness with pseudorandomness"
+title: "Imitating randomness with pseudorandomness — A restricted analogue of P versus NP"
 type: software
 authors:
   - family-names: Mingus
@@ -9,7 +9,7 @@ repository-code: "https://github.com/mingusb/imitating-randomness"
 date-released: 2026-12-15
 preferred-citation:
   type: report
-  title: "Imitating randomness with pseudorandomness"
+  title: "Imitating randomness with pseudorandomness — A restricted analogue of P versus NP"
   authors:
     - family-names: Mingus
       given-names: Brian

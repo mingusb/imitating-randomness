@@ -1,5 +1,7 @@
 # Imitating randomness with pseudorandomness
 
+*A restricted analogue of P versus NP*
+
 **Brian Mingus** · December 2026
 
 [Read the white paper](Imitating-Randomness.pdf) · [Read the Lean proof](proof/BinaryStretch.lean) · [Verify the result](proof/README.md)
@@ -24,13 +26,19 @@ The observer can read every bit. The proof splits each run into two groups of st
 
 The dots show how the rule works at a small size. The guarantee is asymptotic. For $K=1$, one sufficient seed length is $18\cdot 2^{1870}$ bits. The proof gives no practical cryptographic guarantee at the scale of the example.
 
+## Checking versus solving
+
+Is the first extra bit zero? With a written calculation a reader can check the answer exactly. Take away the calculation and a reader with the same memory and read limits can barely beat a coin toss on random inputs. Almost every yes input forces the checker to inspect a number of certificate bits proportional to the input length.
+
+Page 6 proves this restricted comparison with a fixed, rereadable certificate. Every read of the certificate counts. Ordinary polynomial multiplication already solves the problem in polynomial time. [P versus NP](https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf) remains open.
+
 ## The paper and the code
 
-The first five pages explain the construction, the proof and the conversion to a prescribed output length. The index on page 5 links directly to the complete, syntax-highlighted Lean source on pages A1–A18.
+The first five pages explain the construction, the proof and the conversion to a prescribed output length. Pages 6–8 develop consequences for checking answers, storing an index, testing data, searching Boolean assignments and simulating a Bell test when the devices share the seed that determines the settings. The index on page 5 links directly to the complete, syntax-highlighted Lean source on pages A1–A18.
 
-- [The original statement](proof/BinaryStretch.lean#L99) uses bit vectors and an integer count. [The final theorem](proof/BinaryStretch.lean#L1176) proves it.
-- [The PaperLib formulation](proof/BinaryStretch.lean#L131) uses decision branching programs. [The equivalence](proof/BinaryStretch.lean#L1171) connects the two formulations.
-- [The verification records](proof/verification/) include the dependency audit and both comparisons with the fixed statements.
+- [The original statement](proof/BinaryStretch.lean#L99) uses bit vectors and an integer count. [The final theorem](proof/BinaryStretch.lean#L1177) proves it.
+- [The PaperLib formulation](proof/BinaryStretch.lean#L132) uses decision branching programs. [The equivalence](proof/BinaryStretch.lean#L1172) connects the two formulations.
+- [The verification records](proof/verification/) include the dependency and axiom audits, two six-checker runs, two module replays and the separate con-leche and con-ron comparisons. The checks cover the core theorem. The discussion contains written deductions.
 - [The manuscript sources](manuscript/) include the LaTeX, vector figures and appendix builder. [Build instructions](manuscript/README.md) explain how to reproduce the PDF.
 
 The formalization uses [Formal Papers and PaperLib](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819) and Lean 4.36.0.

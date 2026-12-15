@@ -17,9 +17,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROOF = ROOT/'proof'
 SOURCE = PROOF/'BinaryStretch.lean'
-TITLE = 'Imitating randomness with pseudorandomness'
+TITLE = 'Imitating randomness with pseudorandomness — A restricted analogue of P versus NP'
 PDF = ROOT/'Imitating-Randomness.pdf'
-BODY = 5
+BODY = 8
+INDEX_PAGE = 5
 
 
 def stage_input(stage):
@@ -41,7 +42,7 @@ def check(file,spans):
     with pdf.open(file) as doc:
         assert doc.metadata['title']==TITLE and doc.metadata['author']=='Brian Mingus'
         assert not doc.is_encrypted and not doc.embfile_count()
-        lines,colors,size=validate(doc,SOURCE,spans,BODY)
+        lines,colors,size=validate(doc,SOURCE,spans,BODY,INDEX_PAGE)
         external=set()
         for p in doc:
             assert abs(p.rect.width-612)<0.1 and abs(p.rect.height-792)<0.1
@@ -57,8 +58,10 @@ def check(file,spans):
                     assert l['kind'] in (pdf.LINK_GOTO, pdf.LINK_NAMED) and 0<=l['page']<len(doc),l
         assert 'https://github.com/mingusb/imitating-randomness' in external
         assert len(external)>=7
-        markers=[link.get('page') for link in doc[BODY-1].get_links()
+        markers=[link.get('page') for link in doc[INDEX_PAGE-1].get_links()
                  if link.get('page',-1)>=BODY+1]
+        assert set(range(INDEX_PAGE,BODY)) <= {x.get('page') for x in doc[INDEX_PAGE-1].get_links()}
+        assert any(x.get('page') == INDEX_PAGE for x in doc[0].get_links())
         assert markers.count(BODY+1)==6 and markers.count(len(doc)-1)==12
         assert len(doc.get_toc())>=BODY+len(spans)
         print(f'{BODY} text and guide pages, {len(spans)} Lean pages. US Letter, vector graphics.')

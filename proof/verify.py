@@ -39,9 +39,9 @@ def originals():
     # text against the unmodified declarations in their original imports.
     code = (ROOT / "BinaryStretch.lean").read_text()
     imports = re.findall(r"^(?:public )?import (?:all )?(\S+)$", code, re.M)
-    if not code.startswith("module\n") or not code.endswith("\nend\n"):
-        raise SystemExit("Expected a single public Lean module")
-    proof = code.split("@[expose] public section\n", 1)[1][:-5]
+    if not imports or not code.startswith("import ") or not code.endswith("\nend\n"):
+        raise SystemExit("Expected a single Lean source file")
+    proof = re.sub(r"^import .+\n", "", code, flags=re.M)
     for source in SOURCES:
         data = (ROOT / "tests" / (source + ".lean.fixed")).read_text()
         literal = re.sub(r"^import .+\n", "", data, flags=re.M).strip()
@@ -76,14 +76,9 @@ def comparator(standalone=False):
         code = originals()
         (work / "Submission.lean").write_text(code)
         if standalone:
-            # Independent elaboration of the fixed statements with the public module's
-            # import header. The solution here is the actual on-disk module, unedited.
+            # Compare the literal published module to the same independently imported
+            # statement file. Neither comparison derives the target from solution imports.
             config["solution_module"] = "BinaryStretch"
-            header = (ROOT / "BinaryStretch.lean").read_text().split("@[expose] public section", 1)[0]
-            targets = [re.sub(r"^import .+\n", "", (work / (s + ".lean")).read_text(), flags=re.M)
-                       for s in SOURCES]
-            (work / "Benchmark.lean").write_text(header + "@[expose] public section\n" +
-                "\n".join(targets + sections) + "\nend\n")
         print("Checking", config["solution_module"], "against", len(names), "claims.", flush=True)
         settings = work / "comparator.json"
         settings.write_text(json.dumps(config, indent=2) + "\n")
