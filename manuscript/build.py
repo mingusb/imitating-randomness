@@ -67,6 +67,10 @@ def stage_input(stage):
 def check(file,spans):
     with pdf.open(file) as doc:
         assert doc.metadata['title']==TITLE and doc.metadata['author']=='Brian Mingus'
+        cover = doc[0].get_text()
+        contact = 'brian@cognatory.com'
+        assert 'Cognatory, LLC' in cover and contact in cover
+        assert any(l.get('uri') == 'mailto:' + contact for l in doc[0].get_links())
         assert not doc.is_encrypted and not doc.embfile_count()
         body=next(p.number for p in doc if p.get_label()=='A1')
         index=next(p.number for p in doc if 'Challenge.BinaryStretch' in p.get_text())
@@ -80,6 +84,8 @@ def check(file,spans):
                 assert f[2]!='Type3' and f[1]!='n/a', f
             for l in p.get_links():
                 if l['kind']==pdf.LINK_URI:
+                    if p.number == 0 and l['uri'] == 'mailto:' + contact:
+                        continue
                     assert l['uri'].startswith('https://')
                     external.add(l['uri'])
                 else:

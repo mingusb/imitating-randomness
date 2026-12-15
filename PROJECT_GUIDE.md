@@ -2,7 +2,7 @@
 
 *A restricted analogue of P versus NP*
 
-**Brian Mingus** · December 2026
+**Brian Mingus** · Cognatory, LLC · <brian@cognatory.com> · December 2026
 
 [Read the white paper](Imitating-Randomness.pdf) · [Read the Lean proof](proof/BinaryStretch.lean) · [Verify the result](proof/README.md)
 

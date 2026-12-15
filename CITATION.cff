@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Mingus
     given-names: Brian
+    affiliation: "Cognatory, LLC"
+    email: brian@cognatory.com
 repository-code: "https://github.com/mingusb/imitating-randomness"
 date-released: 2026-12-15
 preferred-citation:
@@ -13,6 +15,8 @@ preferred-citation:
   authors:
     - family-names: Mingus
       given-names: Brian
+      affiliation: "Cognatory, LLC"
+      email: brian@cognatory.com
   year: 2026
   month: 12
   date-published: 2026-12-15
